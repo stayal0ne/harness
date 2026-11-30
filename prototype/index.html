@@ -1,0 +1,1514 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm Console Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#0f1115;--bar:#12151a;--panel:#161a20;--raised:#1c2129;--raised2:#232a34;--sunk:#0f1115;--line:#262d38;--node:#3d4757;--ctl:#5f6b7b;--edge:#66717f;--text:#e6e9ee;--text2:#a9b2bf;--text3:#7d8796;--accent:#6ea8ff;--accent-t:#8fbaff;--accent-bg:#16263f;--accent-line:#35557f;--ok:#7fd6b0;--ok-bg:#14221d;--ok-line:#2b4a3e;--warn:#f0b660;--warn-bg:#231c10;--warn-line:#5c4722;--bad:#ff9d7c;--bad-line:#6e4233;--idle:#8b96a5;--sans:Inter,system-ui,sans-serif;--head:'Space Grotesk',Inter,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;min-height:100vh;box-sizing:border-box;background:var(--bg);color:var(--text);font:400 14px/20px var(--sans);font-variant-ligatures:none}
+.app *{box-sizing:border-box;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.app h1,.app h2,.app h3,.app p,.app pre{margin:0}
+.app a{color:var(--accent-t);text-decoration:none}
+.app a:hover{text-decoration:underline}
+.app button,.app input{font-family:inherit}
+.app :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.h1{font:600 20px/28px var(--head)}
+.h2{font:600 16px/24px var(--head)}
+.h2.mono{font:500 16px/24px var(--mono)}
+.num{font:600 28px/32px var(--head)}
+.label{display:block;font:500 12px/16px var(--sans);color:var(--text2)}
+.label.code{font-family:var(--mono);color:var(--text)}
+.meta{font:400 12px/16px var(--mono);color:var(--text2)}
+.mono{font-family:var(--mono)}
+.sub{color:var(--text2)}
+.small{font-size:12px;line-height:16px}
+.strong{font-weight:600}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1 1 0;min-width:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+.top{display:flex;align-items:center;gap:24px;height:56px;padding:0 24px;background:var(--bar);border-bottom:1px solid var(--line)}
+.app a.brand{display:flex;align-items:center;gap:8px;font:600 16px/24px var(--head);color:var(--text);text-decoration:none}
+.nav{display:flex;align-self:stretch;gap:4px}
+.app .nav a{display:flex;align-items:center;padding:2px 12px 0 12px;border-bottom:2px solid transparent;color:var(--text2);font-weight:500;text-decoration:none;transition:color .12s}
+.app .nav a:hover{color:var(--text)}
+.app .nav a.on{color:var(--text);border-bottom-color:var(--accent)}
+.top .proj{margin-left:auto}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;min-height:56px;padding:8px 24px;border-bottom:1px solid var(--line)}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.crumb .sep{color:var(--text3)}
+.steps{display:flex;flex-wrap:wrap;align-items:center}
+.app .stp{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 8px;border-radius:8px;font-weight:500;color:var(--text3);text-decoration:none;transition:background .3s,color .3s}
+.app .stp.nf{margin-left:24px}
+.stp.nf::before{content:"";position:absolute;left:-20px;top:50%;width:16px;height:1px;background:var(--ctl)}
+.stp .mark{position:relative;flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ctl)}
+.app .stp.done{color:var(--text2)}
+.stp.done .mark{border-color:var(--ok-line);background:var(--ok-bg)}
+.stp.done .mark::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid var(--ok);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.app .stp.cur{background:var(--accent-bg);color:var(--text);font-weight:600}
+.stp.cur .mark{border-color:var(--accent)}
+.stp.cur .mark::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.app a.stp:hover{color:var(--text)}
+.page{display:flex;flex-direction:column;gap:16px;padding:24px}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:56px;padding:6px 16px}
+.pad{padding:16px}
+.pad-b{padding:0 16px 16px 16px}
+.divide{border-top:1px solid var(--line)}
+.lines>*{border-top:1px solid var(--line)}
+.btn{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:1px solid transparent;border-radius:8px;background:var(--raised2);color:var(--text);font:500 14px/20px var(--sans);white-space:nowrap;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.app a.btn{color:var(--text);text-decoration:none}
+.btn:hover{background:#2c3441}
+.btn.primary,.app a.btn.primary{background:var(--accent);color:#0b1320;font-weight:600}
+.btn.primary:hover{background:#8fbaff}
+.btn.quiet,.app a.btn.quiet{background:transparent;color:var(--text2)}
+.btn.quiet:hover{background:var(--raised);color:var(--text)}
+.btn.danger{background:transparent;border-color:var(--bad-line);color:var(--bad)}
+.btn.danger:hover{background:#2a1a15}
+.btn.off{background:var(--raised);color:var(--text3);cursor:not-allowed}
+.btn.off:hover{background:var(--raised)}
+.btn.wide{display:flex;width:100%}
+.seg{display:inline-flex;flex:none;height:44px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.seg button{height:34px;min-width:44px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--text2);font:500 14px/20px var(--sans);cursor:pointer;transition:background .12s,color .12s}
+.seg button:hover{color:var(--text)}
+.seg.full{display:flex;width:100%;border-color:var(--ctl)}
+.seg.full button{flex:1 1 0;min-width:0;padding:0}
+.seg.code button{font-family:var(--mono);font-weight:400}
+.seg button[aria-pressed="true"]{background:var(--raised2);color:var(--text)}
+.chip{display:inline-flex;flex:none;align-items:center;gap:8px;height:24px;padding:0 8px;border-radius:6px;background:var(--raised2);color:var(--text);font:400 12px/16px var(--sans);white-space:nowrap}
+.chip.code{font-family:var(--mono)}
+.chip.line{border:1px solid var(--line);background:transparent;color:var(--text2)}
+.chip.accent{background:var(--accent-bg);color:var(--accent-t)}
+.status{display:inline-flex;align-items:center;gap:8px;font:600 12px/16px var(--sans);white-space:nowrap}
+.s-ok{color:var(--ok)}
+.s-run{color:var(--accent-t)}
+.s-warn{color:var(--warn)}
+.s-bad{color:var(--bad)}
+.s-idle{color:var(--idle)}
+.s-text{color:var(--text)}
+.dot{position:relative;display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+.dot.live::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid currentColor;animation:ripple 1.4s ease-out infinite}
+.dot.spin{width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;background:transparent;animation:spin .8s linear infinite}
+.tick{flex:none;width:12px;height:12px;fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.form{display:flex;flex-direction:column;gap:16px}
+.field{display:block;min-width:0}
+.field>.label{margin-bottom:4px}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0;margin-bottom:4px}
+.lab>.label{flex:none}
+.hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/16px var(--sans);color:var(--text2)}
+.input{display:block;width:100%;height:44px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--sunk);color:var(--text);font:400 14px/20px var(--sans)}
+.input.code{font-family:var(--mono)}
+.input:hover{border-color:var(--text3)}
+.input,.check,.seg button,.chip,.btn,.code-block{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.input::placeholder{color:var(--text3);font-feature-settings:"liga" 0,"calt" 0}
+.help{display:block;margin-top:4px;font:400 12px/16px var(--sans);color:var(--text2)}
+.checks{border:1px solid var(--ctl);border-radius:8px;background:var(--sunk);overflow:hidden}
+.checks>.check+.check{border-top:1px solid var(--line)}
+.checks>.none{display:flex;align-items:center;height:42px;padding:0 12px;color:var(--text3)}
+.check{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border:0;border-radius:0;background:transparent;color:var(--text);font:400 14px/20px var(--mono);text-align:left;cursor:pointer;transition:background .12s}
+.check:hover{background:var(--raised)}
+.check .box{position:relative;flex:none;width:16px;height:16px;border:1.5px solid var(--ctl);border-radius:4px}
+.check[aria-pressed="true"] .box{border-color:var(--accent);background:var(--accent)}
+.check[aria-pressed="true"] .box::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #0b1320;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bar{display:block;height:8px;border-radius:4px;background:var(--raised2);overflow:hidden}
+.fill{display:block;height:100%;border-radius:inherit;background-color:currentColor;transition:width .9s linear}
+.fill.live{background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));background-size:24px 100%;background-repeat:no-repeat;animation:shimmer 1.1s linear infinite}
+.segs{display:flex;gap:4px}
+.segs>span{flex:1;height:8px;border-radius:4px;background:var(--raised2);transition:background .3s}
+.canvas{overflow:auto;border-top:1px solid var(--line);border-radius:0 0 11px 11px;background-color:var(--sunk);background-image:radial-gradient(#222935 1px,transparent 1px);background-size:16px 16px}
+.gnode{position:absolute;width:168px;height:84px;padding:11px 12px;border:1px solid var(--node);border-radius:8px;background:var(--raised);color:var(--text);font:400 14px/20px var(--sans);text-align:left}
+.gnode.dashed{border-style:dashed}
+.gnode .m{display:block;font:400 12px/16px var(--mono);color:var(--text2)}
+.gnode .t{display:block;font:600 14px/20px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnode .b{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font:400 12px/16px var(--sans);color:var(--text2)}
+.note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.note.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.note.ok{border-color:var(--ok-line);background:var(--ok-bg)}
+.code-block{font:400 12px/20px var(--mono);white-space:pre-wrap;color:var(--text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes ripple{from{transform:scale(1);opacity:.9}to{transform:scale(2.4);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{from{background-position:-24px 0}to{background-position:calc(100% + 24px) 0}}
+@media (prefers-reduced-motion: reduce){.app *{animation:none!important;transition:none!important}}
+
+:root{color-scheme:dark}
+html,body{margin:0;background:#0f1115}
+.app{padding-bottom:104px}
+.brand svg{flex:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
+.grid2.chat{grid-template-columns:380px minmax(0,1fr)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.meter{padding:12px 16px}
+.meter .num{margin:2px 0 8px}
+.meter .num small{font:400 14px/20px var(--sans);color:var(--text2)}
+.app a.rowlink,.rowlink{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;color:var(--text);text-decoration:none}
+.app a.rowlink:hover{background:var(--raised);text-decoration:none}
+.rowlink .prog{flex:0 0 190px}
+.rowlink .st{flex:0 0 130px}
+.rowlink .kindc{flex:0 0 64px}
+.kv{padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font:400 12px/16px var(--mono)}
+.kv>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+.kv>div+div{border-top:1px solid var(--line)}
+.kv>div>span:first-child{flex:none;color:var(--text2)}
+.kv>div>span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+.demo{position:fixed;left:12px;right:12px;bottom:12px;width:fit-content;margin:0 auto;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;border:1px dashed var(--ctl);border-radius:12px;background:rgba(18,21,26,.96);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.demo .btn,.demo .seg{height:36px}
+.demo .seg button{height:26px;min-width:36px;padding:0 8px}
+.demo .hintx{max-width:360px;color:var(--text2);font-size:12px;line-height:16px}
+.toast{position:fixed;left:12px;right:12px;bottom:84px;width:fit-content;margin:0 auto;z-index:21;max-width:calc(100% - 24px);padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--raised2);animation:msgIn .3s ease-out}
+/* graph */
+.gwrap{position:relative}
+.gwrap>svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.gnode.card{cursor:pointer;transition:border-color .3s,background-color .3s,box-shadow .12s;overflow:hidden}
+.gnode.card:hover{background:var(--raised2)}
+.gnode.g-run{border-color:var(--accent)}
+.gnode.g-ok{border-color:var(--ok-line)}
+.gnode.g-warn{border-color:var(--warn)}
+.gnode.g-bad{border-color:var(--bad)}
+.gnode.g-off{opacity:.55}
+.gnode.sel{box-shadow:0 0 0 2px var(--accent)}
+.gnode .gbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);transition:width .7s linear}
+.gnode.g-ok .gbar{background:var(--ok)}
+.card.close{animation:closeFlash 1.2s ease-out}
+.in{animation:cardIn .4s ease-out}
+.edge{fill:none;stroke:var(--edge);stroke-width:1.5}
+.edge.on{stroke:var(--accent);stroke-dasharray:5 5;animation:flow .6s linear infinite}
+.edge.ok{stroke:var(--ok-line)}
+.edge.hl{stroke:var(--text);stroke-width:2}
+.edge.dim{opacity:.35}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--text2)}
+.lane{display:flex;align-items:center;gap:0;padding:12px 16px;overflow-x:auto}
+.lane .ln{flex:none;width:20px;height:2px;background:var(--node)}
+.lane .ln.dash{background:none;border-top:2px dashed var(--node);height:0;width:28px}
+.chip.okc{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line)}
+.chip.badc{background:transparent;color:var(--bad);border:1px solid var(--bad-line)}
+.chip.warnc{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.askbox{padding:12px 16px;border:1px solid var(--warn-line);border-radius:8px;background:var(--warn-bg)}
+.askbox .btn{height:36px}
+.feed{max-height:420px;overflow:auto}
+.feed-i{display:flex;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.feed-i .dot{margin-top:6px}
+.feed-i .tx{min-width:0;overflow-wrap:anywhere}
+.stages{display:flex;gap:4px}
+.stages>span{flex:1;min-width:0;padding:4px 0;border-top:3px solid var(--raised2);font:500 11px/14px var(--sans);color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .3s,color .3s}
+.stages>span.d{border-color:var(--ok);color:var(--text2)}
+.stages>span.c{border-color:var(--accent);color:var(--text)}
+.stages>span.w{border-color:var(--warn);color:var(--warn)}
+.li{display:flex;align-items:flex-start;gap:8px;padding:4px 0}
+.li .tick,.li .dot{margin-top:4px}
+.li .dot{margin-left:2px;margin-right:2px}
+.gatec{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font:500 12px/16px var(--sans);color:var(--text2);transition:border-color .3s,color .3s}
+.gatec.p{border-color:var(--ok-line);color:var(--ok)}
+.gatec.r{border-color:var(--accent-line);color:var(--accent-t)}
+.gatec.f{border-color:var(--bad-line);color:var(--bad)}
+.mspick{display:flex;flex-wrap:wrap;gap:4px}
+.app .mspick a{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;color:var(--text2);font:500 12px/16px var(--mono);text-decoration:none}
+.app .mspick a.on{border-color:var(--accent);color:var(--text);background:var(--accent-bg)}
+.app .stp.view{box-shadow:inset 0 0 0 1px var(--ctl)}
+/* chat */
+.chatlog{display:flex;flex-direction:column;gap:12px;padding:16px;height:calc(100vh - 372px);min-height:300px;max-height:620px;overflow:auto}
+.typing{display:inline-flex;gap:4px}
+.typing span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text2);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.picks .btn{height:36px}
+.sect{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:56px;padding:6px 16px}
+.anode.person{border-radius:24px}
+.anode.store{border-radius:8px 8px 20px 20px}
+.abound{position:absolute;border:1px dashed var(--ctl);border-radius:12px}
+.abound span{position:absolute;left:12px;top:8px;font:400 12px/16px var(--mono);color:var(--text2)}
+.elab{font:400 11px/14px var(--sans);fill:var(--text2)}
+.elabg{fill:var(--sunk)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:8px 16px;text-align:left;font:500 12px/16px var(--sans);color:var(--text2);white-space:nowrap}
+.tbl td{padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+.scroll-x{overflow-x:auto}
+.code-block.box{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);overflow-x:auto;white-space:pre}
+.diff-a{color:var(--ok)}
+.diff-d{color:var(--bad)}
+.listbtn{display:flex;flex-direction:column;gap:2px;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.listbtn:hover{background:var(--raised)}
+.listbtn[aria-pressed="true"]{background:var(--accent-bg)}
+@keyframes closeFlash{0%{box-shadow:0 0 0 0 rgba(127,214,176,.75)}100%{box-shadow:0 0 0 16px rgba(127,214,176,0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes flow{from{stroke-dashoffset:10}to{stroke-dashoffset:0}}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:1040px){.grid2,.grid2.chat{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.top{padding:0 12px;gap:8px}.top .proj,.brand span{display:none}.app .nav a{padding:2px 8px 0}.page{padding:16px 12px}.runbar{padding:8px 12px}.rowlink .prog,.rowlink .st{flex:1 1 130px}.demo{padding:6px;gap:6px}.demo .hintx,.demo>.label{display:none}.demo .btn{padding:0 10px}.toast{bottom:64px}}
+.gnode .b>*{white-space:nowrap}
+.pips{position:absolute;right:10px;top:16px;display:flex;gap:3px}
+.pips i{width:6px;height:6px;border-radius:50%;background:var(--raised2);transition:background .3s}
+.pips i.on{background:var(--accent)}
+.edge.selx{stroke:var(--accent);stroke-width:2}
+.elabel{position:absolute;transform:translate(-50%,-50%);height:20px;padding:0 6px;border:1px solid transparent;border-radius:6px;background:var(--sunk);color:var(--text2);font:400 11px/14px var(--sans);white-space:nowrap;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.elabel:hover{color:var(--text);border-color:var(--text3)}
+.elabel.on{border-color:var(--accent-line);color:var(--accent-t)}
+.elabel.sel{border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
+.anode{transition:border-color .3s}
+.anode.lit{border-color:var(--accent)}
+.flowsvg{display:block}
+.flowsvg .life{stroke:var(--node);stroke-width:1;stroke-dasharray:3 4}
+.flowsvg .lane-h{fill:var(--raised);stroke:var(--node);transition:stroke .3s}
+.flowsvg .lane-h.lit{stroke:var(--accent)}
+.flowsvg .lane-t{font:600 13px/16px var(--sans);fill:var(--text)}
+.flowsvg .frow{cursor:pointer;transition:opacity .3s}
+.flowsvg .frow.dim{opacity:.45}
+.flowsvg .fnum{fill:var(--raised2);stroke:var(--node);transition:fill .3s,stroke .3s}
+.flowsvg .frow.on .fnum{fill:var(--accent-bg);stroke:var(--accent)}
+.flowsvg .fnum-t{font:600 11px/14px var(--sans);fill:var(--text)}
+.flowsvg .fcall{font:400 12px/16px var(--mono);fill:var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:6px}
+.flowsvg .frow.on .fcall,.flowsvg .frow.on .fnote{stroke:var(--accent-bg)}
+.flowsvg .fnote{font:400 11px/14px var(--sans);fill:var(--text2);paint-order:stroke;stroke:var(--panel);stroke-width:6px}
+.seg button{white-space:nowrap}
+.full{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);animation:msgIn .2s ease-out}
+.full-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:56px;padding:8px 24px;background:var(--bar);border-bottom:1px solid var(--line)}
+.full-bar{padding:12px 24px;border-bottom:1px solid var(--line)}
+.full-main{flex:1;min-height:0;display:flex}
+.full-body{flex:1;min-width:0;min-height:0;display:flex}
+.full-body>.canvas{flex:1;display:flex;border:0;border-radius:0}
+.full-body>.canvas>*{flex:none;margin:auto}
+.full-side{flex:0 0 380px;overflow:auto;border-left:1px solid var(--line);background:var(--panel)}
+.full-side .panel{background:var(--raised)}
+.listbtn.fstep{border-radius:8px;border-top:0;padding:8px 12px;margin-top:2px}
+@media (max-width:900px){.full-main{flex-direction:column}.full-side{flex:0 0 42%;border-left:0;border-top:1px solid var(--line)}.full-head{padding:8px 12px}}
+/* ---- Spec screen, one system: chat, tabs, diagram nodes, contract cards ---- */
+.chatp{position:sticky;top:12px}
+.msg{max-width:94%;font:400 14px/20px var(--sans);animation:msgIn .3s ease-out}
+.msg.lead{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-left:12px;border-left:2px solid var(--line)}
+.msg.lead.q{border-left-color:var(--warn)}
+.msg.lead .who{font:500 12px/16px var(--sans);color:var(--text2)}
+.msg.me{align-self:flex-end;padding:6px 12px;border-radius:14px 14px 4px 14px;background:var(--raised2)}
+.vchip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--text2);font:400 12px/16px var(--sans);cursor:pointer;transition:border-color .12s,color .12s}
+.vchip .mono{color:var(--text)}
+.vchip:hover{border-color:var(--text3);color:var(--text)}
+.vchip[aria-pressed="true"]{border-color:var(--accent);color:var(--text)}
+.picks{margin-top:2px}
+.dochead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:44px}
+.dochead .seg button{display:inline-flex;align-items:center;gap:6px}
+.dochead .btn{height:44px}
+.dimtab{opacity:.45}
+.tabbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:56px;padding:6px 16px}
+.tabbar>*{min-width:0;max-width:100%}
+.seg .cnt{margin-left:6px;font:400 12px/16px var(--mono);color:var(--text3)}
+.anode{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 14px;border:1px solid var(--node);border-radius:10px;background:var(--raised);animation:cardIn .4s ease-out}
+.anode.person{border-radius:40px;padding:0 20px}
+.anode.store{border-radius:10px 10px 22px 22px}
+.anode .an{display:flex;align-items:center;gap:8px;font:600 14px/20px var(--sans)}
+.anode .an svg{flex:none;color:var(--text2)}
+.anode .at{font:400 12px/16px var(--mono);color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anode .ar{font:400 12px/16px var(--sans);color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.newdot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.ccgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.cc{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--raised);overflow:hidden;animation:cardIn .4s ease-out}
+.cc-h{display:flex;align-items:flex-start;gap:8px;padding:10px 12px}
+.cc-n{font:600 14px/20px var(--sans)}
+.cc-m{display:block;padding:0;border:0;background:none;font:400 12px/16px var(--sans);color:var(--text2);text-align:left}
+.cc-m.link{cursor:pointer}
+.cc-m.link:hover{color:var(--accent-t)}
+.cc-k{flex:none;margin-top:2px;font:400 11px/16px var(--mono);color:var(--text3)}
+.cc-code{flex:1 1 auto;padding:10px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--sunk);font:400 12px/20px var(--mono);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+.cc-f{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;font:400 12px/16px var(--sans)}
+.cc-f .mono{white-space:nowrap}
+.kvc{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 16px}
+.tk-f{color:#8fbaff}.tk-t{color:#7fd6b0}.tk-n,.tk-s{color:#f0b660}.tk-p{color:var(--text3)}.tk-k{color:var(--text2)}
+.full-side .cc{background:var(--sunk)}
+@media (max-width:1040px){.chatp{position:static}.chatlog{height:auto;max-height:380px;min-height:200px}}
+.flowsvg .fband{fill:var(--panel);stroke:var(--line);transition:fill .3s,stroke .3s}
+.flowsvg .fband.on{fill:var(--accent-bg);stroke:var(--accent-line)}
+.flowsvg .tk-f{fill:#8fbaff}.flowsvg .tk-t{fill:#7fd6b0}.flowsvg .tk-n,.flowsvg .tk-s{fill:#f0b660}.flowsvg .tk-p{fill:var(--text3)}
+.flowsvg .fcall{font-weight:400}.flowsvg .fcall .tk-f{font-weight:600}
+.cc-code .tk-f,.fstep .tk-f{font-weight:600}
+/* ---- Code tree: files and calls ---- */
+.treegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.treegrid>div{min-width:0;padding:12px 12px 16px}
+.treegrid>div+div{border-left:1px solid var(--line)}
+.treegrid .label{margin:0 8px 6px}
+.tree ul{margin:0;padding:0 0 0 24px;list-style:none}
+.tree>ul{padding:0}
+.tree li{position:relative}
+.tree ul ul>li::before{content:'';position:absolute;left:-10px;top:15px;width:10px;border-top:1px solid var(--node)}
+.tree ul ul>li::after{content:'';position:absolute;left:-10px;top:0;bottom:0;border-left:1px solid var(--node)}
+.tree ul ul>li:last-child::after{bottom:auto;height:15px}
+.app .trow{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:3px 8px;border:0;border-radius:6px;background:transparent;color:var(--text);font:400 12px/20px var(--mono);font-variant-ligatures:none;text-align:left}
+button.trow{cursor:pointer}
+button.trow:hover{background:var(--raised)}
+.trow[aria-pressed="true"]{background:var(--accent-bg)}
+.trow.dir{font-weight:600}
+.trow.off{color:var(--text3)}
+.trow.sym{min-height:24px;padding:2px 8px;overflow-wrap:anywhere}
+.trow .call{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.trow .path{flex:none;margin-left:auto;color:var(--text3);font-weight:400;white-space:nowrap}
+.trow .nt{margin-left:10px;font:400 12px/20px var(--sans);color:var(--text2)}
+.trow .tk-f{font-weight:600}
+.chev{flex:none;color:var(--text2);transition:transform .15s}
+.chev.open{transform:rotate(90deg)}
+@media (max-width:900px){.treegrid{grid-template-columns:minmax(0,1fr)}.treegrid>div+div{border-left:0;border-top:1px solid var(--line)}.trow .path{display:none}.trow.dir .path{display:inline}}
+.trow.dir .path{font-family:var(--sans)}
+/* ---- Project plan and chains ---- */
+.pcheck{display:inline-flex;align-items:center;gap:6px;font:400 12px/16px var(--sans);color:var(--text2);white-space:nowrap}
+.app .check.ptoggle{width:auto;height:44px;padding:0 12px;border-radius:8px;font:500 14px/20px var(--sans);color:var(--text2);gap:8px}
+.app .check.ptoggle[aria-pressed="true"]{color:var(--text)}
+.mrows{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:start;padding:4px 16px 16px}
+.mrows>span{padding-top:4px;font:400 12px/16px var(--sans);color:var(--text2)}
+.mrows>.mono{padding-top:4px}
+.mrows .row{gap:6px}
+.app .chip.link{border:1px solid var(--line);background:transparent;cursor:pointer}
+.app .chip.link:hover{border-color:var(--text3)}
+.wlane{position:absolute;left:8px;height:96px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.wlane span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:400 12px/16px var(--mono);color:var(--text2)}
+/* ---- Milestone card: position, shape, size ---- */
+.mflow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:8px;padding:14px 16px}
+.mflow>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mflow>div:first-child{align-items:flex-start}
+.mflow>div:last-child{align-items:flex-end}
+.mflow .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:block;line-height:22px}
+.marw{display:flex;color:var(--text3)}
+.mhere{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent-bg);border:1px solid var(--accent);font:600 13px/16px var(--head)}
+.msec{padding:12px 16px 14px}
+.msec>.label{margin-bottom:6px}
+.msec .row{gap:6px}
+.shape{display:block;margin-top:2px}
+.shape .slab{font:400 11px/14px var(--mono);fill:var(--text3)}
+.shp{display:inline-flex;align-items:center;gap:6px}
+.lanei{flex:none}
+.pmark{position:absolute;right:10px;top:12px;display:flex;color:var(--warn)}
+.shape .strack{stroke:var(--ctl);stroke-width:2;fill:none}
+.shape .slink{stroke:var(--edge);stroke-width:1.2;fill:none}
+.shape .sblk{fill:var(--raised2);stroke:var(--ctl);stroke-width:1}
+.grid2.plan{grid-template-columns:minmax(0,1fr) 404px}
+@media (max-width:1040px){.grid2.plan{grid-template-columns:minmax(0,1fr)}}
+.mflow{gap:6px}.app .mflow .chip{padding:0 6px}
+/* ---- Milestone card, plain ---- */
+.mcard{padding:16px 20px 20px}
+.mcard p{margin:6px 0 16px}
+.mcard dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px 12px;margin:0;font:400 14px/20px var(--sans)}
+.mcard dt{color:var(--text2)}
+.mcard dd{margin:0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.mcard dd.mono{font:400 13px/20px var(--mono);overflow-wrap:anywhere}
+.mlink{padding:0;border:0;background:none;color:var(--accent-t);font:inherit;text-align:left;cursor:pointer}
+.mlink:hover{text-decoration:underline}
+/* ---- Pause gate on the plan graph, and the who decides list ---- */
+.pgate{position:absolute;left:215px;top:12px;bottom:12px;border-left:2px dashed var(--warn);animation:cardIn .3s ease-out}
+.pgate span{position:absolute;left:10px;bottom:0;padding:2px 8px;border:1px solid var(--warn-line);border-radius:6px;background:var(--warn-bg);color:var(--warn);font:500 12px/16px var(--sans);white-space:nowrap}
+.wholist{max-width:560px;padding:16px 20px 8px}
+.wholist h2{margin-bottom:8px}
+.wholist>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;font:400 14px/20px var(--sans)}
+.wholist>div+div{border-top:1px solid var(--line)}
+/* ---- Who decides: a switch per row ---- */
+.wholist{max-width:620px}
+.wholist>div{padding:8px 0;min-height:52px}
+.seg.sm{height:36px;padding:3px}
+.app .seg.sm button{height:28px;min-width:0;padding:0 10px;font:500 13px/16px var(--sans)}
+.locked{display:inline-flex;align-items:center;gap:6px;padding-right:4px;font:500 13px/16px var(--sans);color:var(--text2)}
+/* Build and run pages */
+.askrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 8px 8px 16px;border:1px solid var(--warn-line);border-radius:8px;background:var(--warn-bg)}
+.askrow .btn{height:36px}
+.alist.all{max-height:420px;overflow:auto}
+.arow{display:flex;align-items:baseline;gap:12px;padding:8px 16px;border-top:1px solid var(--line);font:400 14px/20px var(--sans)}
+.arow .t{flex:none;width:68px;font:400 12px/20px var(--mono);color:var(--text3);white-space:nowrap}
+.arow .dot{flex:none;align-self:center}
+.arow .w{flex:none;width:52px;font-size:12px;color:var(--text2)}
+.arow .tx{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.app .arow .m{flex:none;font-size:12px;color:var(--text2);text-decoration:none}
+.app .arow .m:hover{color:var(--text)}
+.mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mhead .status{flex:none;margin-top:4px}
+.mcard p.mono{font:400 12px/16px var(--mono)}
+.mcard .ck{display:flex;align-items:flex-start;gap:8px}
+.mcard .ck .tick{flex:none;margin-top:4px}
+.mcard>.btn{margin-top:20px}
+.mcard>.btn.wide{height:40px}
+.mcard .code-block{margin-top:12px}
+@media (max-width:640px){.arow .m,.arow .w{display:none}}
+.mcard .gatec{height:20px;padding:0;border:0;gap:6px}
+.mcard dd .row{gap:4px 14px}
+.wlane small{display:block;margin-top:2px;font:400 11px/14px var(--sans);color:var(--text3)}
+/* Report: demo player */
+.lines.nofirst>*:first-child{border-top:0}
+.dframe{aspect-ratio:16/9;background:#0d1116;border-bottom:1px solid var(--line)}
+.dsv{display:block;width:100%;height:100%}
+.dsv text{font:400 11px/1 var(--mono);fill:#c9d1dc}
+.dsv .dq{fill:#7d8794}
+.dsv .dok{fill:var(--ok)}
+.dsv .dstrong{fill:#fff;font-weight:600}
+.dplayer.paused *{animation-play-state:paused!important}
+.dplayer.ended *{animation-duration:1ms!important;animation-delay:0s!important}
+.a-in{animation:din .4s both}
+.a-in.d1{animation-delay:.5s}.a-in.d2{animation-delay:1s}.a-in.d3{animation-delay:2.6s}.a-in.d4{animation-delay:2s}
+@keyframes din{from{opacity:0}to{opacity:1}}
+.a-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:ddraw 2.3s .3s ease-in-out forwards}
+@keyframes ddraw{to{stroke-dashoffset:0}}
+.a-undo{animation:dundo 2.8s .3s both}
+@keyframes dundo{0%,100%{opacity:1}25%,60%{opacity:0}85%{opacity:1}}
+.a-blur{animation:dblur 1.4s 1s ease-out forwards}
+@keyframes dblur{to{filter:blur(9px)}}
+.blurred{filter:blur(9px)}
+.dbar{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.dsegs{flex:1 1 0;min-width:0;display:flex;gap:4px}
+.dseg{position:relative;flex:1 1 0;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.dseg::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--raised2)}
+.dseg.d::before{background:var(--accent)}
+.dseg i{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--accent);animation:dfill linear forwards}
+@keyframes dfill{from{width:0}to{width:100%}}
+.drow{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:400 14px/20px var(--sans);text-align:left;cursor:pointer}
+.drow:hover{background:var(--raised)}
+.drow[aria-pressed="true"]{background:var(--accent-bg)}
+.drow .n{flex:none;width:16px;font:400 12px/20px var(--mono);color:var(--text3)}
+.drow .tx{flex:1 1 0;min-width:0}
+.mcard dd .check{width:auto;height:28px;padding:0;font-family:var(--sans)}
+.mcard dd .check:hover{background:none}
+.dsv .ds{font-size:9px}
+
+</style></head><body>
+<div class="app" id="app"></div>
+<script>
+/* ---------- Example project: every screen reads from here ---------- */
+const P = {
+  id: 'bd-7c2e', title: 'Layered image editor', repo: 'image-editor', branch: 'project/bd-7c2e',
+  ask: 'A layered image editor in the browser. Layers, blend modes, brushes, filters, real files.',
+  limits: { turns: 6000, days: 7, runsAtOnce: 2, perRun: 4, workers: 8, maxMilestones: 40 }
+};
+
+/* Architecture. v = spec version the node first appears in. */
+const A_COL = [304, 604, 904], A_ROW = [64, 240, 416];
+const ARCH = [
+  { id: 'you', kind: 'Person', name: 'Artist', tech: 'a browser', role: 'Paints and edits', x: 24, y: A_ROW[0], v: 1 },
+  { id: 'shell', kind: 'Component', name: 'App shell', tech: 'React, Vite', role: 'Window, menus, layout', x: A_COL[0], y: A_ROW[0], v: 1 },
+  { id: 'brush', kind: 'Component', name: 'Brush engine', tech: 'TypeScript', role: 'Strokes into pixels', x: A_COL[1], y: A_ROW[0], v: 1 },
+  { id: 'canvas', kind: 'Component', name: 'Canvas renderer', tech: 'WebGL2', role: 'Composites the layers', x: A_COL[2], y: A_ROW[0], v: 1 },
+  { id: 'tools', kind: 'Component', name: 'Tools and panels', tech: 'React', role: 'Brush, select, layers', x: A_COL[0], y: A_ROW[1], v: 1 },
+  { id: 'doc', kind: 'Component', name: 'Document model', tech: 'TypeScript', role: 'Layers, edits, undo', x: A_COL[1], y: A_ROW[1], v: 1 },
+  { id: 'filters', kind: 'Component', name: 'Filters', tech: 'Web Worker', role: 'Blur, levels, sharpen', x: A_COL[0], y: A_ROW[2], v: 4 },
+  { id: 'store', kind: 'Store', name: 'Browser storage', tech: 'IndexedDB', role: 'Autosave, recent files', x: A_COL[1], y: A_ROW[2], v: 2 },
+  { id: 'file', kind: 'Component', name: 'File format', tech: 'OpenRaster .ora', role: 'Opens and saves files', x: A_COL[2], y: A_ROW[2], v: 2 },
+  { id: 'harness', kind: 'Component', name: 'Check harness', tech: 'Vitest, Playwright, reference images', role: 'Runs every contract check. Built first.', x: A_COL[0], y: 548, w: 790, h: 80, v: 3 }
+];
+const A_EDGES = [
+  ['you', 'shell', 'uses'], ['shell', 'tools', 'hosts'], ['tools', 'brush', 'strokes'],
+  ['brush', 'doc', 'paints a layer'], ['tools', 'doc', 'edits'], ['doc', 'canvas', 'changed tiles'],
+  ['tools', 'filters', 'runs a filter'], ['filters', 'doc', 'new pixels'], ['doc', 'store', 'autosave'],
+  ['doc', 'file', 'open, save']
+];
+
+/* Contracts. cv = version in which the check was written. */
+const CONTRACTS = [
+  { id: 'c1', kind: 'Interface', name: 'Document', body: 'layers: Layer[]\napply(op: Operation): Document\nundo(): Document   redo(): Document', check: 'npm run check:document', what: '312 cases', v: 1, by: 2 },
+  { id: 'c2', kind: 'Behaviour', name: 'Blend modes', rows: [['modes', '16'], ['equals', 'W3C compositing formulas'], ['tolerance', '1/255']], check: 'npm run check:blend', what: '96 reference images', v: 1, by: 4 },
+  { id: 'c3', kind: 'Behaviour', name: 'Brush strokes', rows: [['given', 'a recorded stroke'], ['always', 'the same pixels']], check: 'npm run check:strokes', what: '40 strokes', v: 1, by: 5 },
+  { id: 'c4', kind: 'Performance', name: 'Canvas', rows: [['canvas', '4096 x 4096'], ['layers', '20'], ['pan, zoom', '60 fps']], check: 'npm run check:perf', what: 'p95 under 16.7 ms', v: 1, by: 3 },
+  { id: 'c5', kind: 'File format', name: 'OpenRaster', rows: [['open, save', '.ora'], ['keeps', 'layers, opacity, blend mode']], check: 'npm run check:ora', what: '28 files round trip', v: 2, by: 7 },
+  { id: 'c6', kind: 'Behaviour', name: 'The whole editor', rows: [['walk', 'open, paint, add layer'], ['then', 'filter, save, reopen']], check: 'npm run check:e2e', what: 'real browser', v: 3, by: 9 },
+  { id: 'c7', kind: 'Behaviour', name: 'Filters', rows: [['filters', 'blur, levels, sharpen'], ['runs in', 'a worker'], ['main thread', 'blocked under 50 ms']], check: 'npm run check:filters', what: 'images match', v: 4, by: 6 }
+];
+const JUDGE = ['How a brush feels', 'Panel layout comfort', 'Icons and polish'];
+
+/* Chat with the lead. wait = a question the person answers by clicking. */
+const CHAT = [
+  { who: 'you', text: P.ask },
+  { who: 'lead', text: 'Too big for one run. I will plan it as a project.', ver: 1 },
+  { who: 'lead', text: 'Which file format?', wait: ['OpenRaster (.ora)', 'PSD', 'Both'], pick: 0, alt: 'PSD has no public test files, so no machine can check it. OpenRaster now, PSD later.', cont: 'OpenRaster' },
+  { who: 'lead', text: 'OpenRaster. Open format, public samples, so it can be checked.', ver: 2 },
+  { who: 'lead', text: 'Every contract now has a machine check. Brush feel cannot be checked. That one is yours.', ver: 3 },
+  { who: 'lead', text: 'Run filters in a worker thread?', wait: ['Yes', 'No'], pick: 0, alt: 'Then a big blur freezes the canvas. I kept the worker.', cont: 'a worker' },
+  { who: 'lead', text: 'Filters is its own part. Main thread blocked under 50 ms.', ver: 4 },
+  { who: 'lead', text: 'Arrows have exact calls. Flows have a call order. Code tree shows files and calls. No more questions.', ver: 5 }
+];
+const VER_NOTE = { 1: 'First architecture', 2: 'File format, storage', 3: 'Checks, harness', 4: 'Filters', 5: 'Interfaces, flows, code tree' };
+const VER_TAB = { 1: 'arch', 2: 'arch', 3: 'con', 4: 'arch', 5: 'flows' };
+const LAST_VER = 5;
+
+/* One interface per arrow between two parts: the exact calls. */
+const EDGE_IF = {
+  'shell-tools': { sig: 'mount(panel: Panel, slot: Slot): void\nunmount(panel: Panel): void' },
+  'tools-brush': { sig: 'stroke(points: Point[], brush: Brush, layerId: LayerId): void' },
+  'brush-doc': { sig: "apply({ kind: 'paint', layerId, tiles: Tile[] }): Document" },
+  'tools-doc': { sig: 'apply(op: Operation): Document\nundo(): Document   redo(): Document', check: 'npm run check:document' },
+  'doc-canvas': { sig: 'invalidate(tiles: TileRef[]): void' },
+  'tools-filters': { sig: 'run(filter: FilterSpec, layerId: LayerId): Promise<void>' },
+  'filters-doc': { sig: "apply({ kind: 'replace', layerId, tiles: Tile[] }): Document" },
+  'doc-store': { sig: 'save(doc: Document): Promise<void>\nload(): Promise<Document | null>' },
+  'doc-file': { sig: 'read(file: Blob): Document\nwrite(doc: Document): Blob' }
+};
+/* Main flows: [from, to, call, note, isReturn]. */
+const FLOWS = [
+  { id: 'paint', name: 'Paint a stroke', when: 'the artist lifts the pen', steps: [['tools', 'brush', 'stroke(points, brush, layerId)'], ['brush', 'doc', "apply({ kind: 'paint', layerId, tiles })"], ['doc', 'canvas', 'invalidate(tiles)'], ['doc', 'store', 'save(doc)', 'after 2 s without a change']] },
+  { id: 'filter', name: 'Run a filter', when: 'the artist presses Apply in a filter dialog', steps: [['tools', 'filters', 'run(filter, layerId)'], ['filters', 'doc', "apply({ kind: 'replace', layerId, tiles })", 'sent from the worker, the main thread stays free'], ['doc', 'canvas', 'invalidate(tiles)'], ['doc', 'store', 'save(doc)']] },
+  { id: 'open', name: 'Open a file', when: 'the artist picks an .ora file', steps: [['tools', 'doc', "apply({ kind: 'open', file })"], ['doc', 'file', 'read(file)'], ['file', 'doc', 'Document', 'the return value', true], ['doc', 'canvas', 'invalidate(all tiles)'], ['doc', 'store', 'save(doc)']] },
+  { id: 'undo', name: 'Undo', when: 'the artist presses Ctrl+Z', steps: [['tools', 'doc', 'undo()'], ['doc', 'canvas', 'invalidate(tiles)']] }
+];
+/* Program design. TREE: where the code lives, one folder per part. CALLS: who calls whom, [depth, call, file, note]. */
+const TREE = [
+  { dir: 'src/shell', part: 'shell', files: [['App.tsx', ['App()']], ['slots.ts', ['mount(panel: Panel, slot: Slot): void', 'unmount(panel: Panel): void']]] },
+  { dir: 'src/tools', part: 'tools', files: [['BrushTool.ts', ['onPointerUp(e: PointerEvent): void']], ['FilterDialog.tsx', ['onApply(filter: FilterSpec): void']], ['OpenDialog.tsx', ['onPick(file: Blob): void']], ['History.tsx', ['onUndo(): void', 'onRedo(): void']], ['LayerList.tsx', ['LayerList()']]] },
+  { dir: 'src/brush', part: 'brush', files: [['stroke.ts', ['stroke(points: Point[], brush: Brush, layerId: LayerId): void']], ['rasterise.ts', ['rasterise(points: Point[], brush: Brush): Tile[]']]] },
+  { dir: 'src/document', part: 'doc', files: [['types.ts', ['Layer', 'Document', 'Operation', 'Tile']], ['ops.ts', ['apply(op: Operation): Document']], ['history.ts', ['push(doc: Document): void', 'undo(): Document', 'redo(): Document']]] },
+  { dir: 'src/canvas', part: 'canvas', files: [['renderer.ts', ['invalidate(tiles: TileRef[]): void', 'draw(): void']], ['blend.glsl', ['blend(mode, src, dst)']]] },
+  { dir: 'src/filters', part: 'filters', files: [['run.ts', ['run(filter: FilterSpec, layerId: LayerId): Promise<void>']], ['worker.ts', ['blur(tiles, radius)', 'levels(tiles, curve)', 'sharpen(tiles, amount)']]] },
+  { dir: 'src/storage', part: 'store', files: [['autosave.ts', ['save(doc: Document): Promise<void>', 'load(): Promise<Document | null>']]] },
+  { dir: 'src/file', part: 'file', files: [['ora.ts', ['read(file: Blob): Document', 'write(doc: Document): Blob']]] },
+  { dir: 'checks', part: 'harness', files: [['document.test.ts', ['312 cases']], ['blend.test.ts', ['96 reference images']], ['e2e.spec.ts', ['open, paint, filter, save, reopen']]] }
+];
+const CALLS = {
+  paint: [[0, 'onPointerUp(e)', 'src/tools/BrushTool.ts'], [1, 'stroke(points, brush, layerId)', 'src/brush/stroke.ts'], [2, 'rasterise(points, brush)', 'src/brush/rasterise.ts', 'returns Tile[]'], [2, "apply({ kind: 'paint', layerId, tiles })", 'src/document/ops.ts'], [3, 'push(doc)', 'src/document/history.ts'], [3, 'invalidate(tiles)', 'src/canvas/renderer.ts'], [3, 'save(doc)', 'src/storage/autosave.ts', 'after 2 s']],
+  filter: [[0, 'onApply(filter)', 'src/tools/FilterDialog.tsx'], [1, 'run(filter, layerId)', 'src/filters/run.ts'], [2, 'blur(tiles, radius)', 'src/filters/worker.ts', 'in the worker'], [2, "apply({ kind: 'replace', layerId, tiles })", 'src/document/ops.ts'], [3, 'push(doc)', 'src/document/history.ts'], [3, 'invalidate(tiles)', 'src/canvas/renderer.ts'], [3, 'save(doc)', 'src/storage/autosave.ts']],
+  open: [[0, 'onPick(file)', 'src/tools/OpenDialog.tsx'], [1, "apply({ kind: 'open', file })", 'src/document/ops.ts'], [2, 'read(file)', 'src/file/ora.ts', 'returns Document'], [2, 'invalidate(tiles)', 'src/canvas/renderer.ts'], [2, 'save(doc)', 'src/storage/autosave.ts']],
+  undo: [[0, 'onUndo()', 'src/tools/History.tsx'], [1, 'undo()', 'src/document/history.ts'], [2, 'invalidate(tiles)', 'src/canvas/renderer.ts']]
+};
+
+/* Milestones. Tasks are what the lead writes when the milestone starts. */
+const GX = c => 24 + c * 216, GY = r => 24 + r * 60;
+const MS = [
+  { n: 1, title: 'Skeleton and checks', long: 'Skeleton and check harness', goal: 'An app that opens, with every check wired in.', delivers: ['App shell', 'Check harness'], needs: [], area: ['package.json', 'src/app/', 'checks/'], checks: [['npm run build', 'the app builds'], ['npm run check -- --list', 'all 7 contract checks are wired']], turns: 160, c: 0, r: 2,
+    tasks: [
+      { title: 'App shell and build', needs: [], d: 4, turns: 30, files: ['package.json', 'vite.config.ts', 'src/app/Shell.tsx'], done: ['npm run build exits 0', 'An empty window opens in a browser'] },
+      { title: 'Part interfaces', long: 'Empty interfaces for every part', needs: [1], d: 3, turns: 24, files: ['src/document/index.ts', 'src/render/index.ts', 'src/brush/index.ts'], done: ['The 9 arrow interfaces from the spec exist as typed, empty modules', 'Types pass'] },
+      { title: 'Image compare', long: 'Reference-image compare', needs: [2], d: 5, turns: 36, files: ['checks/lib/compare.ts'], done: ['Two images compared within a tolerance', 'A wrong image fails with a diff picture'] },
+      { title: 'Seven check commands', long: 'Wire the seven check commands', needs: [3], d: 3, turns: 22, files: ['checks/index.ts', 'package.json'], done: ['npm run check -- --list shows 7 checks', 'Each one runs and reports red or green'] }
+    ] },
+  { n: 2, title: 'Document model', goal: 'Layers, operations and history that every other part builds on.', delivers: ['Document model', 'Browser storage', 'Document'], needs: [1], area: ['src/document/', 'src/storage/'], checks: [['npm run check:document', '312 cases pass']], turns: 200, c: 1, r: 1,
+    tasks: [
+      { title: 'Document types', long: 'Layer and Document types', needs: [], d: 3, turns: 24, files: ['src/document/types.ts'], done: ['Types match the Document contract'] },
+      { title: 'Operations and apply', needs: [1], d: 5, turns: 38, files: ['src/document/ops.ts'], done: ['Every operation returns a new Document', 'No operation changes its input'] },
+      { title: 'Undo and redo', long: 'Undo and redo history', needs: [2], d: 4, turns: 32, files: ['src/document/history.ts'], done: ['Undo after any operation returns the same document'] },
+      { title: 'Property tests', long: 'Property tests for every operation', needs: [3], d: 4, turns: 30, files: ['checks/document.check.ts'], done: ['npm run check:document passes 312 cases'] },
+      { title: 'Autosave', long: 'Autosave to browser storage', needs: [4], d: 4, turns: 28, files: ['src/storage/autosave.ts'], done: ['A reload restores the last document'] }
+    ] },
+  { n: 3, title: 'Canvas renderer', goal: 'Layers drawn on screen fast enough to pan and zoom a large canvas.', delivers: ['Canvas renderer', 'Canvas'], needs: [1], area: ['src/render/'], checks: [['npm run check:perf', '95th percentile frame under 16.7 ms'], ['npm run check:blend -- normal', 'normal mode matches 6 reference images']], turns: 240, c: 1, r: 3,
+    tasks: [
+      { title: 'Tile cache on WebGL2', long: 'WebGL2 context and tile cache', needs: [], d: 5, turns: 38, files: ['src/render/gl.ts', 'src/render/tiles.ts'], done: ['A 4096 x 4096 layer is split into tiles', 'Only changed tiles are uploaded'] },
+      { title: 'Compositing pass', long: 'Layer compositing pass', needs: [1], d: 5, turns: 36, files: ['src/render/composite.ts'], done: ['20 layers composite in one frame'] },
+      { title: 'Pan and zoom', needs: [1], d: 4, turns: 30, files: ['src/render/view.ts'], done: ['Zoom keeps the point under the cursor fixed'] },
+      { title: 'Normal mode check', long: 'Normal mode and opacity check', needs: [2], d: 3, turns: 24, files: ['checks/blend.check.ts'], done: ['6 reference images match within 1/255'] },
+      { title: 'Frame-time probe', needs: [3], d: 4, turns: 28, files: ['checks/perf.check.ts'], done: ['npm run check:perf reports the 95th percentile'] }
+    ] },
+  { n: 4, title: 'Layers and blending', long: 'Layers and blend modes', goal: 'All 16 blend modes, groups and masks, matching the reference images.', delivers: ['Canvas renderer', 'Document model', 'Blend modes'], needs: [2, 3], area: ['src/render/blend/', 'src/document/layers/'], checks: [['npm run check:blend', '96 reference images match']], turns: 240, c: 2, r: 0,
+    tasks: [
+      { title: 'Separable modes', long: 'Blend shaders: separable modes', needs: [], d: 5, turns: 36, files: ['src/render/blend/separable.glsl'], done: ['11 modes match their reference images'] },
+      { title: 'Hue and colour modes', long: 'Blend shaders: hue, saturation, colour, luminosity', needs: [], d: 4, turns: 34, files: ['src/render/blend/nonseparable.glsl'], done: ['4 modes match their reference images within 1/255'], fail: 2, why: 'Hue differs from the reference by 3/255 on 4 images.' },
+      { title: 'Groups and masks', long: 'Layer groups and masks', needs: [1], d: 5, turns: 38, files: ['src/document/layers/group.ts', 'src/render/blend/mask.ts'], done: ['A group composites as one layer', 'A mask hides what it should'] },
+      { title: '96 reference images', long: 'Reference images for all 16 modes', needs: [1, 2], d: 3, turns: 26, files: ['checks/blend.check.ts', 'checks/ref/blend/'], done: ['npm run check:blend passes 96 images'] },
+      { title: 'Layer operations', long: 'Layer operations in the document', needs: [3], d: 4, turns: 30, files: ['src/document/layers/ops.ts'], done: ['Reorder, group, mask are operations with undo'] }
+    ] },
+  { n: 5, title: 'Brush engine', goal: 'Strokes that paint the same pixels every time they are replayed.', delivers: ['Brush engine', 'Brush strokes'], needs: [3], area: ['src/brush/'], checks: [['npm run check:strokes', '40 recorded strokes replay the same']], turns: 240, c: 2, r: 2,
+    tasks: [
+      { title: 'Stroke smoothing', long: 'Stroke input and smoothing', needs: [], d: 4, turns: 32, files: ['src/brush/input.ts'], done: ['Pointer events become evenly spaced points'], discovery: true },
+      { title: 'Dab rasteriser', needs: [], d: 5, turns: 38, files: ['src/brush/dab.ts'], done: ['A dab paints into a layer tile', 'Same input, same pixels'] },
+      { title: 'Brush presets', needs: [2], d: 3, turns: 24, files: ['src/brush/presets.ts'], done: ['Round, soft and pencil presets'] },
+      { title: 'Record and replay', long: 'Stroke recorder and replay', needs: [1, 2], d: 4, turns: 32, files: ['src/brush/record.ts', 'checks/strokes.check.ts'], done: ['npm run check:strokes passes 40 strokes'] },
+      { title: 'Eraser and opacity', needs: [2], d: 3, turns: 26, files: ['src/brush/eraser.ts'], done: ['Eraser removes alpha, not colour'] }
+    ] },
+  { n: 6, title: 'Filters', goal: 'Blur, levels and sharpen that never freeze the canvas.', delivers: ['Filters', 'Filters'], needs: [3], area: ['src/filters/'], checks: [['npm run check:filters', 'reference images match, main thread under 50 ms']], turns: 200, c: 2, r: 4,
+    tasks: [
+      { title: 'Worker pool', long: 'Worker pool and pixel transfer', needs: [], d: 4, turns: 36, files: ['src/filters/pool.ts'], done: ['Tiles go to a worker and back without a copy'] },
+      { title: 'Gaussian blur', needs: [1], d: 5, turns: 40, files: ['src/filters/blur.ts'], done: ['Matches 8 reference images'], fail: 1, why: 'Edge tiles are darker than the reference at a radius over 64.' },
+      { title: 'Levels', needs: [1], d: 3, turns: 30, files: ['src/filters/levels.ts'], done: ['Matches 6 reference images'] },
+      { title: 'Sharpen', needs: [1], d: 3, turns: 30, files: ['src/filters/sharpen.ts'], done: ['Matches 6 reference images'] },
+      { title: 'Main-thread check', long: 'Main-thread budget check', needs: [2, 3, 4], d: 3, turns: 30, files: ['checks/filters.check.ts'], done: ['npm run check:filters passes', 'No task on the main thread over 50 ms'] }
+    ] },
+  { n: 7, title: 'File format', goal: 'Open and save OpenRaster files without losing anything.', delivers: ['File format', 'OpenRaster .ora'], needs: [4], area: ['src/file/'], checks: [['npm run check:ora', '28 sample files round trip']], turns: 200, c: 3, r: 1,
+    tasks: [
+      { title: 'OpenRaster reader', needs: [], d: 5, turns: 38, files: ['src/file/ora/read.ts'], done: ['28 sample files open with the right layers'] },
+      { title: 'OpenRaster writer', needs: [1], d: 5, turns: 36, files: ['src/file/ora/write.ts'], done: ['A saved file opens in another editor'] },
+      { title: 'Round-trip check', long: 'Round-trip check on 28 samples', needs: [2], d: 3, turns: 26, files: ['checks/ora.check.ts'], done: ['npm run check:ora passes 28 files'] },
+      { title: 'PNG export', needs: [3], d: 3, turns: 22, files: ['src/file/png.ts'], done: ['The flattened image matches the canvas'] }
+    ] },
+  { n: 8, title: 'Tools and panels', goal: 'Tools, layer list, history, filter dialogs.', delivers: ['Tools and panels'], needs: [4, 5, 6], area: ['src/ui/'], checks: [['npm run check:ui', 'every tool and panel passes its interaction tests']], turns: 320, c: 3, r: 3,
+    tasks: [
+      { title: 'Tool bar and keys', long: 'Tool bar and shortcuts', needs: [], d: 4, turns: 30, files: ['src/ui/Toolbar.tsx'], done: ['Every tool has a button and a key'] },
+      { title: 'Layer panel', needs: [], d: 5, turns: 38, files: ['src/ui/LayerPanel.tsx'], done: ['Drag to reorder, click to hide, pick a blend mode'] },
+      { title: 'Brush tool', long: 'Brush tool wiring', needs: [1], d: 4, turns: 32, files: ['src/ui/tools/brush.ts'], done: ['Painting on the canvas changes the active layer'] },
+      { title: 'Filter dialogs', long: 'Filter dialogs with preview', needs: [1], d: 4, turns: 34, files: ['src/ui/FilterDialog.tsx'], done: ['Preview updates while a slider moves'], needsMs: 6 },
+      { title: 'Move and select', long: 'Move and select tools', needs: [1], d: 5, turns: 36, files: ['src/ui/tools/move.ts', 'src/ui/tools/select.ts'], done: ['Selection limits where a brush paints'] },
+      { title: 'History panel', needs: [2], d: 3, turns: 24, files: ['src/ui/HistoryPanel.tsx'], done: ['Click a step to go back to it'] }
+    ] },
+  { n: 9, title: 'End-to-end checks', goal: 'A script walks the whole editor like a person would.', delivers: ['The whole editor'], needs: [7, 8], area: ['checks/e2e/'], checks: [['npm run check:e2e', 'scripted walk through the UI passes'], ['npm run check', 'all 7 contract checks green']], turns: 120, c: 4, r: 2,
+    tasks: [
+      { title: 'Scripted walk', long: 'Scripted walk through the editor', needs: [], d: 5, turns: 36, files: ['checks/e2e/walk.spec.ts'], done: ['Open, paint, add a layer, filter, save, reopen'] },
+      { title: 'Walk on 20 layers', long: 'Run on 20 layers at full size', needs: [1], d: 3, turns: 24, files: ['checks/e2e/large.spec.ts'], done: ['The walk also passes on a 4096 x 4096, 20 layer file'] },
+      { title: 'Fix what it found', long: 'Fix what the walk found', needs: [2], d: 3, turns: 28, files: ['src/ui/', 'src/file/'], done: ['npm run check is green'] }
+    ] }
+];
+MS.forEach(m => { m.x = GX(m.c); m.y = GY(m.r); m.id = P.id + '.' + m.n; });
+
+/* Chains. A task continues the chain of the first task it needs that has no continuation yet; otherwise it
+   starts a chain. One worker per chain. A milestone with one chain is solo. */
+function setChains(tasks) { const cont = new Set(); let n = 0; tasks.forEach((t, i) => { const p = t.needs.find(k => k <= i && !cont.has(k)); if (p) { cont.add(p); t.chain = tasks[p - 1].chain; } else t.chain = n++; }); return n; }
+MS.forEach(m => { m.chains = setChains(m.tasks); m.shape = m.chains === 1 ? 'Solo' : 'Fan out'; });
+const FORMULAS = [
+  { name: 'feature', desc: 'New behaviour behind a clear interface', steps: [['interface', 'Define {{feature}} interface', []], ['build', 'Build the components', ['interface']], ['integrate', 'Integration tests', ['build']], ['docs', 'Write the docs', ['build']]] },
+  { name: 'bugfix', desc: 'One failing behaviour in one place', steps: [['reproduce', 'Reproduce', []], ['fix', 'Fix it and add a test', ['reproduce']], ['approve', 'Approve the fix', ['fix']]] },
+  { name: 'dependency-audit', desc: 'Many small lookups, one summary', steps: [['list', 'List outdated packages', []], ['lookup', 'Look up each package', ['list']], ['summary', 'Write the summary', ['lookup']]] },
+  { name: 'migration', desc: 'The same change repeated across folders', steps: [['first', 'Change one directory first', []], ['repeat', 'Repeat the change elsewhere', ['first']], ['tests', 'Run the full tests', ['repeat']], ['approve', 'Approve the merge', ['tests']]] }
+];
+
+const OTHER_RUNS = [
+  { title: 'Nightly dependency audit', kind: 'Run', id: 'run-0428', st: ['ok', 'Done'], prog: '3 / 3 tasks', by: 'nightly-audit', trusted: true, mr: 'Merge request open. Not merged.' },
+  { title: 'Fix crash when a layer has no pixels', kind: 'Solo', id: 'run-0426', st: ['ok', 'Done'], prog: '1 / 1 task', by: 'You', mr: 'Merged by you' },
+  { title: 'Import PSD files', kind: 'Run', id: 'run-0425', st: ['warn', 'Needs you'], prog: 'Spec: 1 question', by: 'You', mr: '' }
+];
+const TRIGGERS = [
+  { name: 'nightly-audit', when: 'Every night at 02:00', formula: 'dependency-audit', on: true, trusted: true, spec: true },
+  { name: 'ci-red-on-main', when: 'A pipeline fails on main', formula: 'bugfix', on: true, trusted: false, spec: true },
+  { name: 'label-swarm', when: 'An issue gets the label swarm', formula: 'The lead picks', on: false, trusted: false, spec: false }
+];
+const LESSONS = [
+  { id: 'l1', text: 'Blend shaders must work in linear colour. sRGB failed the reference images.', from: 'bd-7c2e.4', st: 'proposed' },
+  { id: 'l2', text: 'A shared enum change needs the checks of every reader.', from: 'bd-7c2e.7', st: 'proposed' },
+  { id: 'l3', text: 'Compare reference images within 1/255. Exact equality fails across drivers.', from: 'bd-7c2e.1', st: 'proposed' },
+  { id: 'l4', text: 'Use npm ci in the sandbox, never npm install.', from: 'run-0426', st: 'kept' }
+];
+
+const MODELS = { lead: 'Fable 5.2, high thinking', worker: 'Sonnet 5.5, medium thinking', verifier: 'Sonnet 5.5, high thinking' };
+
+/* ---------- State and the build simulation ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const ACTIVE = ['planning', 'work', 'merge', 'review', 'pmerge'];
+
+const S = {
+  route: 'home', phase: 0, toast: null,
+  chat: { i: 0, typing: false, answers: {} }, ver: 0, viewVer: 0, agreed: {}, treeOpen: {}, selFile: 'src/brush/stroke.ts', locking: 0, specTab: 'arch', conFilter: 'if', selEdge: 'tools-doc', selFlow: 'paint', flowStep: 0, flowPlay: true,
+  selMs: 4, planChecks: 0, planVer: 1, replan: 0, pauseFirst: false,
+  decides: { rewrite: 'lead', fix: 'lead', shape: 'lead', split: 'lead', need: 'lead', turns: 'you', extra: 'you', drop: 'you' },
+  triggers: TRIGGERS.map(t => ({ ...t })), lessons: LESSONS.map(l => ({ ...l })), selFormula: 'feature', trustAsk: null,
+  selTask: {}, diffOpen: false
+};
+
+function freshMs(m) {
+  return {
+    n: m.n, st: 'blocked', pt: 0, used: 0, budget: m.turns, run: null, planned: false, doneAt: -9, startAt: -1,
+    regressed: false, checksOk: false, granted: false, resume: false, waitLogged: false,
+    tasks: m.tasks.map((t, i) => ({ k: i + 1, st: 'blocked', left: 0, len: 0, cost: 0, used: 0, total: 0, attempt: 1, gt: 0, gate: [0, 0, 0, 0], worker: null, doneAt: -9, ...t, needs: t.needs.slice() }))
+  };
+}
+function resetSim() {
+  Object.assign(S, { tick: 0, minutes: 0, playing: false, speed: S.speed || 2, ms: MS.map(freshMs), feed: [], fid: 0, asks: [], merges: [], runSeq: 431, wseq: 0, hold: false, pausedOnce: false, fr: 0, frTurns: 0, discRaised: false, disc: null, addToM8: false, dropFilters: false });
+  S.selTask = {};
+}
+resetSim();
+
+const clock = () => { const m = 9 * 60 + S.minutes; return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][Math.floor(m / 1440) % 7] + ' ' + pad2(Math.floor(m % 1440 / 60)) + ':' + pad2(m % 60); };
+const elapsed = () => { const h = Math.floor(S.minutes / 60), m = S.minutes % 60; return h ? h + 'h ' + pad2(m) + 'm' : m + 'm'; };
+function log(kind, who, n, text) { S.feed.unshift({ id: ++S.fid, kind, who, n, text, at: clock() }); if (S.feed.length > 140) S.feed.pop(); }
+const mst = n => S.ms[n - 1];
+const msOver = n => ['done', 'dropped'].includes(mst(n).st);
+const liveTasks = m => m.tasks.filter(t => !t.removed);
+const tasksDone = m => liveTasks(m).filter(t => t.st === 'done').length;
+const activeCount = () => S.ms.filter(m => ACTIVE.includes(m.st)).length;
+const runWorkers = m => m.st === 'work' ? m.tasks.filter(t => t.st === 'running').length : 0;
+const totalWorkers = () => S.ms.reduce((a, m) => a + runWorkers(m), 0);
+const totalTurns = () => S.ms.reduce((a, m) => a + m.used, 0) + S.frTurns;
+const doneCount = () => S.ms.filter(m => m.st === 'done').length;
+const tid = (m, t) => P.id + '.' + m.n + '.' + t.k;
+const checkCount = upTo => S.ms.filter(m => m.st === 'done' || m.n === upTo).reduce((a, m) => a + MS[m.n - 1].checks.length, 0);
+
+function startAttempt(t, len, cost, m, fresh) { t.st = 'running'; t.len = len; t.left = len; t.cost = cost; t.used = 0; t.gate = [0, 0, 0, 0]; m.cw = m.cw || {}; t.cont = !fresh && !!m.cw[t.chain]; if (!t.cont) m.cw[t.chain] = ++S.wseq; t.worker = 'worker-' + m.cw[t.chain]; }
+
+function startMs(m) {
+  m.startAt = S.tick;
+  if (m.resume) { m.resume = false; m.st = 'work'; log('run', 'code', m.n, m.run + ' continues.'); return; }
+  m.st = 'planning'; m.pt = 0; m.run = 'run-0' + (S.runSeq++);
+  log('run', 'code', m.n, m.run + ' started.');
+}
+
+function advance(m) {
+  const M = MS[m.n - 1];
+  if (m.st === 'planning') {
+    m.pt++;
+    if (m.pt === 1) { m.used += 4; log('run', 'lead', m.n, 'The lead is writing the task specs.'); }
+    else if (m.pt === 2) {
+      if (m.n === 8 && S.dropFilters) m.tasks.forEach(t => { if (t.needsMs === 6) t.removed = true; });
+      if (m.n === 8 && S.addToM8) addPressureTask(m);
+      m.planned = true; m.used += 6;
+      setChains(m.tasks); const nc = new Set(liveTasks(m).map(t => t.chain)).size; log('run', 'lead', m.n, (nc === 1 ? 'Solo: 1 worker, ' : 'Parallel: ' + nc + ' workers, ') + liveTasks(m).length + ' tasks.');
+    } else { m.st = 'work'; m.pt = 0; log('ok', 'code', m.n, 'Plan checks passed. ' + liveTasks(m).length + ' beads created.'); }
+    return;
+  }
+  if (m.st === 'work') {
+    const ts = liveTasks(m);
+    ts.forEach(t => {
+      if (t.st === 'running') {
+        t.left--; const add = t.left === 0 ? t.cost - t.used : Math.round(t.cost / t.len);
+        t.used += add; t.total += add; m.used += add;
+        if (t.left === 0) { t.st = 'gate'; t.gt = 0; t.gate = [1, 1, 1, 0]; log('run', 'worker', m.n, tid(m, t) + ' is in the gate.'); }
+      } else if (t.st === 'gate') {
+        t.gt++;
+        if (t.gt === 1) t.gate = [2, 2, 2, 1];
+        else if (t.attempt <= (t.fail || 0)) { t.gate = [2, 2, 2, 3]; t.st = 'failed'; log('bad', 'verifier', m.n, tid(m, t) + ' failed the gate.'); }
+        else {
+          t.gate = [2, 2, 2, 2]; t.st = 'done'; t.doneAt = S.tick;
+          log('ok', 'code', m.n, tid(m, t) + ' passed the gate. Bead closed.');
+          if (t.discovery && !S.discRaised) raiseDiscovery(m, t);
+        }
+      } else if (t.st === 'failed') {
+        if (t.attempt === 1) { t.attempt = 2; startAttempt(t, Math.max(2, Math.ceil(t.d / 2)), Math.round(t.turns / 2), m); log('run', 'code', m.n, tid(m, t) + ': retry 2 of 2.'); }
+        else if (S.decides.rewrite === 'you') { if (!t.asked) { t.asked = true; S.asks.push({ id: 'rw' + m.n + '-' + t.k, kind: 'rewrite', n: m.n, k: t.k, title: tid(m, t) + ' failed twice', text: 'The lead wants to rewrite its spec.', opts: [['Let the lead rewrite it', 'ask-rewrite', 1]] }); log('warn', 'lead', m.n, tid(m, t) + ' failed twice. Waiting for you.'); } }
+        else { t.st = 'rewrite'; m.used += 4; log('run', 'lead', m.n, tid(m, t) + ' failed twice. The lead rewrites its spec.'); }
+      } else if (t.st === 'rewrite') { t.attempt = 3; startAttempt(t, 3, Math.round(t.turns * .6), m, true); log('run', 'code', m.n, tid(m, t) + ': new worker, rewritten spec.'); }
+    });
+    ts.forEach(t => { if (t.st === 'blocked' && t.needs.every(k => { const d = m.tasks[k - 1]; return d.removed || d.st === 'done'; })) t.st = 'ready'; });
+    for (const t of ts) {
+      if (t.st !== 'ready') continue;
+      if (m.n === 6 && t.k === 5 && !m.granted && m.used + t.turns + 6 > m.budget) { if (S.decides.turns === 'lead') { m.budget += 80; m.granted = true; log('ok', 'lead', 6, 'Out of turns. The lead gave 80 more.'); } else { askTurns(m, t); return; } }
+      if (runWorkers(m) < P.limits.perRun && totalWorkers() < P.limits.workers) { startAttempt(t, t.d, t.turns, m); log('run', 'code', m.n, tid(m, t) + (t.cont ? ' continues on ' : ' starts on ') + t.worker + '.'); }
+    }
+    if (ts.every(t => t.st === 'done')) { m.st = 'merge'; m.pt = 0; }
+    return;
+  }
+  if (m.st === 'merge') { m.st = 'review'; m.pt = 0; log('run', 'code', m.n, 'All tasks merged into the run branch.'); return; }
+  if (m.st === 'review') {
+    m.pt++;
+    if (m.pt === 1) { m.used += 6; log('run', 'lead', m.n, 'The lead is reviewing the milestone.'); }
+    else {
+      if (!m.checksOk) { m.checksOk = true; log('ok', 'lead', m.n, 'Review passed.'); }
+      if (S.ms.some(x => x.st === 'pmerge')) { if (!m.mergeWait) { m.mergeWait = true; log('idle', 'code', m.n, 'Waiting to merge into the project branch.'); } }
+      else { m.st = 'pmerge'; m.pt = 0; }
+    }
+    return;
+  }
+  if (m.st === 'pmerge') {
+    m.pt++;
+    if (m.pt === 1) { log('run', 'code', m.n, 'Merging into ' + P.branch + '.'); return; }
+    const c = checkCount(m.n);
+    if (m.n === 7 && !m.regressed) {
+      m.regressed = true; m.checksOk = false; S.merges.push({ n: 7, bad: true, id: 'x7' });
+      log('bad', 'code', 7, 'check:blend failed. Merge undone.');
+      if (S.decides.fix === 'you') { m.st = 'needs'; S.asks.push({ id: 'fix', kind: 'fix', n: 7, title: 'check:blend failed at merge', text: 'The lead wants to add a fix task.', opts: [['Add the fix task', 'ask-fix', 1]] }); return; }
+      addFixTask(m); log('run', 'lead', 7, 'The lead wrote one fix task.'); return;
+    }
+    m.st = 'done'; m.doneAt = S.tick; S.merges.push({ n: m.n, checks: c, id: 'm' + m.n });
+    log('ok', 'code', m.n, 'Merged. ' + c + ' / ' + c + ' checks green.');
+    if (S.pauseFirst && m.n === 1 && !S.pausedOnce) { S.pausedOnce = true; S.hold = true; S.asks.push({ id: 'pause', kind: 'pause', n: 1, title: 'Milestone 1 is merged', text: 'Stopped for your review.', opts: [['Continue the project', 'ask-continue', 1]] }); }
+  }
+}
+function addFixTask(m) {
+      const k = m.tasks.length + 1;
+      m.tasks.push({ k, st: 'ready', left: 0, len: 0, cost: 0, used: 0, total: 0, attempt: 1, gt: 0, gate: [0, 0, 0, 0], worker: null, doneAt: -9, fix: true, title: 'Fix blend mode names', long: 'Fix blend mode names read from .ora files', needs: [], d: 3, turns: 18, files: ['src/file/ora/read.ts'], done: ['npm run check:blend passes again', 'npm run check:ora still passes'] }); setChains(m.tasks);
+      m.st = 'work'; m.used += 3;
+}
+
+function raiseDiscovery(m, t) {
+  S.discRaised = true; S.disc = { st: 'proposed' };
+  S.asks.push({ id: 'disc', kind: 'discovery', n: m.n, title: 'Pen pressure curves', text: 'Found by a worker. Outside the spec.', opts: [['Add to the project', 'ask-add', 1], ['Later', 'ask-later', 0]] });
+  if (S.decides.extra === 'lead') { log('run', 'worker', m.n, tid(m, t) + ' found pen pressure curves, outside the spec.'); answer('disc', 'ask-add', 'lead'); return; }
+  log('warn', 'worker', m.n, tid(m, t) + ' found pen pressure curves, outside the spec.');
+}
+function addPressureTask(m) { const k = m.tasks.length + 1; m.tasks.push({ k, st: 'blocked', left: 0, len: 0, cost: 0, used: 0, total: 0, attempt: 1, gt: 0, gate: [0, 0, 0, 0], worker: null, doneAt: -9, added: true, title: 'Pen pressure curves', needs: [3], d: 3, turns: 28, files: ['src/ui/tools/brush.ts', 'src/brush/pressure.ts'], done: ['Pressure changes size and opacity', 'Recorded strokes still replay the same'] }); setChains(m.tasks); }
+function askTurns(m, t) {
+  m.st = 'needs';
+  const left = m.budget - m.used;
+  S.asks.push({ id: 'turns', kind: 'turns', n: m.n, title: 'Filters is out of turns', text: left + ' left. It needs about ' + (t.turns + 6) + '.', opts: [['Give 80 more turns', 'ask-grant', 1], ['Drop this milestone', 'ask-drop', 2]] });
+  log('warn', 'code', m.n, 'Out of turns. Waiting for you.');
+}
+function answer(id, how, by) {
+  const who = by || 'you', Who = by ? 'The lead' : 'You';
+  const a = S.asks.find(x => x.id === id); if (!a) return;
+  S.asks = S.asks.filter(x => x.id !== id);
+  if (how === 'ask-add') {
+    const m8 = mst(8);
+    if (!m8.planned) { S.addToM8 = true; S.disc.st = 'added'; }
+    else if (m8.st === 'work' || m8.st === 'needs') { addPressureTask(m8); S.disc.st = 'added'; }
+    else { S.disc.st = 'later'; }
+    log(S.disc.st === 'added' ? 'ok' : 'idle', who, 5, S.disc.st === 'added' ? Who + ' added pen pressure curves. Now a task of milestone 8.' : 'Tools and panels already merged. Pen pressure kept as Later.');
+  } else if (how === 'ask-later') { S.disc.st = 'later'; log('idle', 'you', 5, 'Pen pressure curves left for later.'); }
+  else if (how === 'ask-grant') { const m = mst(6); m.budget += 80; m.granted = true; m.resume = true; m.st = 'queued'; log('ok', 'you', 6, 'You gave Filters 80 more turns.'); }
+  else if (how === 'ask-drop') {
+    const m = mst(6); m.st = 'dropped'; S.dropFilters = true;
+    const m8 = mst(8); if (m8.planned) m8.tasks.forEach(t => { if (t.needsMs === 6 && t.st !== 'done') t.removed = true; });
+    log('idle', 'you', 6, 'You dropped Filters.');
+  } else if (how === 'ask-continue') { S.hold = false; log('ok', 'you', 1, 'You continued the project.'); }
+  else if (how === 'ask-rewrite') { const m = mst(a.n), t = m.tasks[a.k - 1]; t.st = 'rewrite'; m.used += 4; log('ok', 'you', a.n, 'You let the lead rewrite ' + tid(m, t) + '.'); }
+  else if (how === 'ask-fix') { const m = mst(7); addFixTask(m); log('ok', 'you', 7, 'You allowed one fix task.'); }
+}
+
+function tickFinal() {
+  S.tick++; S.minutes += 5; S.fr++;
+  const n = CONTRACTS.length;
+  if (S.fr === 1) log('run', 'lead', 0, 'Final review started.');
+  else if (S.fr <= n + 1) { S.frTurns += 3; const c = CONTRACTS[S.fr - 2]; const dropped = c.by === 6 && S.dropFilters; log(dropped ? 'idle' : 'ok', 'lead', 0, dropped ? 'Contract ' + c.name + ': not built. You dropped its milestone.' : 'Contract ' + c.name + ': met. ' + c.check + ' is green.'); }
+  else if (S.fr === n + 2) { const c = checkCount(0); log('ok', 'code', 0, 'All ' + c + ' checks green on ' + P.branch + '.'); }
+  else { S.phase = 4; S.playing = false; log('ok', 'code', 0, 'Report written. Merge request opened, not merged.'); }
+}
+
+function tickSim() {
+  if (S.phase === 3) return tickFinal();
+  if (S.phase !== 2) return;
+  S.tick++;
+  S.ms.forEach(m => { if (m.st === 'blocked' && MS[m.n - 1].needs.every(msOver)) m.st = 'queued'; });
+  if (!S.hold) S.ms.forEach(m => { if (m.st === 'queued' && activeCount() < P.limits.runsAtOnce) startMs(m); });
+  S.ms.forEach(m => { if (m.st === 'queued' && !m.waitLogged && !S.hold) { m.waitLogged = true; log('idle', 'code', m.n, 'Ready. Waiting for a free run.'); } });
+  const busy = activeCount() > 0;
+  if (busy) S.minutes += 5;
+  S.ms.forEach(m => { if (ACTIVE.includes(m.st) && m.startAt !== S.tick) advance(m); });
+  if (S.ms.every(m => msOver(m.n))) { S.phase = 3; S.fr = 0; if (S.asks.some(a => a.id === 'disc')) answer('disc', 'ask-later'); }
+}
+
+function autoAnswer() { S.asks.slice().forEach(a => answer(a.id, a.kind === 'discovery' ? 'ask-later' : a.opts[0][1])); }
+function runTo(phase) { let g = 0; while (S.phase < phase && g++ < 4000) { autoAnswer(); tickSim(); } }
+function startBuild() { resetSim(); S.phase = 2; S.playing = true; log('ok', 'you', 0, 'You approved the project plan.'); log('ok', 'code', 0, 'Project and 9 milestone epics created in Beads.'); }
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const status = (k, label, dot) => `<span class="status s-${k}"><span class="dot${dot ? ' ' + dot : ''}"></span>${label}</span>`;
+const TICK = '<svg class="tick" viewBox="0 0 12 12"><path d="M2 6.5 5 9.5 10 3"/></svg>';
+const MST = { blocked: ['idle', 'Blocked', ''], queued: ['idle', 'Ready', ''], planning: ['run', 'Planning', 'spin'], work: ['run', 'Working', 'live'], merge: ['run', 'Merge', 'spin'], review: ['run', 'Review', 'spin'], pmerge: ['run', 'Merging', 'spin'], needs: ['warn', 'Needs you', 'live'], done: ['ok', 'Done', ''], dropped: ['idle', 'Dropped', ''] };
+const TST = { blocked: ['idle', 'Blocked', ''], ready: ['idle', 'Ready', ''], running: ['run', 'Running', 'live'], gate: ['run', 'In gate', 'spin'], failed: ['bad', 'Gate failed', ''], rewrite: ['run', 'Lead rewriting', 'spin'], done: ['ok', 'Done', ''] };
+const LT = x => x.long || x.title;
+const mStatus = m => status(...MST[m.st]);
+const tLabel = t => t.st === 'running' && t.attempt === 2 ? 'Retry 2/2' : t.st === 'running' && t.attempt === 3 ? 'Rewritten' : TST[t.st][1];
+const tStatus = t => status(TST[t.st][0], tLabel(t), TST[t.st][2]);
+const MARKERS = '<defs>' + [['ar', '--edge'], ['ar-on', '--accent'], ['ar-ok', '--ok-line'], ['ar-hl', '--text']].map(([id, c]) => `<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:var(${c})"/></marker>`).join('') + '</defs>';
+const curve = (x1, y1, x2, y2, cls, mk) => { const mx = (x1 + x2) / 2; return `<path class="edge ${cls}" d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2 - 2} ${y2}" marker-end="url(#${mk})"/>`; };
+
+/* Small DOM patcher so a re-render never restarts a running animation. */
+function morph(from, to, top) {
+  if (!top) {
+    for (const a of [...from.attributes]) if (!to.hasAttribute(a.name)) from.removeAttribute(a.name);
+    for (const a of [...to.attributes]) if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value);
+    if (from.tagName === 'INPUT') return;
+  }
+  const keyed = new Map();
+  for (const o of from.childNodes) if (o.nodeType === 1 && o.dataset.key) keyed.set(o.dataset.key, o);
+  let ref = from.firstChild;
+  for (const n of [...to.childNodes]) {
+    let match = null;
+    if (n.nodeType === 1 && n.dataset.key) { match = keyed.get(n.dataset.key) || null; if (match && match.tagName !== n.tagName) match = null; }
+    else { let c = ref; while (c && c.nodeType === 1 && c.dataset.key) c = c.nextSibling; if (c && c.nodeType === n.nodeType && (n.nodeType !== 1 || c.tagName === n.tagName)) match = c; }
+    if (match) {
+      if (match === ref) ref = ref.nextSibling; else from.insertBefore(match, ref);
+      if (n.nodeType === 1) morph(match, n); else if (match.nodeValue !== n.nodeValue) match.nodeValue = n.nodeValue;
+    } else from.insertBefore(n, ref);
+  }
+  while (ref) { const nx = ref.nextSibling; from.removeChild(ref); ref = nx; }
+}
+
+/* ---------- Chrome ---------- */
+function projStatus() {
+  if (S.phase === 0) return status('warn', 'Needs you: spec', 'live');
+  if (S.phase === 1) return status('warn', 'Needs you: plan', 'live');
+  if (S.phase === 2) return S.asks.length ? status('warn', 'Building. Needs you', 'live') : status('run', 'Building', 'live');
+  if (S.phase === 3) return status('run', 'Final review', 'spin');
+  return status('ok', 'Done. Merge request open');
+}
+const PH_ROUTE = ['spec', 'plan', 'build', 'review', 'report'];
+function topBar() {
+  const on = S.route === 'formulas' ? 2 : S.route === 'memory' ? 3 : 1;
+  return `<header class="top"><a class="brand" href="#home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="4.5" r="2.5"/><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="14.5" r="2.5"/><path d="M8.8 6.7 5.7 12.3M11.2 6.7l3.1 5.6M7 14.5h6"/></svg><span>Swarm console</span></a>
+  <nav class="nav"><a href="#home" class="${on === 1 ? 'on' : ''}">Runs</a><a href="#formulas" class="${on === 2 ? 'on' : ''}">Formulas</a><a href="#memory" class="${on === 3 ? 'on' : ''}">Memory</a></nav>
+  <span class="chip code line proj">${P.repo}</span></header>`;
+}
+function projBar() {
+  const view = S.route.startsWith('run-') ? 'build' : S.route;
+  const steps = [['spec', 'Spec'], ['plan', 'Project plan'], ['build', 'Build'], ['review', 'Final review'], ['report', 'Report']].map(([r, l], i) =>
+    `<a class="stp ${i ? 'nf ' : ''}${i < S.phase ? 'done' : i === S.phase ? 'cur' : 'todo'}${view === r ? ' view' : ''}" href="#${r}"><span class="mark"></span>${l}</a>`).join('');
+  return `<div class="runbar"><div class="crumb"><a href="#home">Runs</a><span class="sep">/</span><span class="strong">${P.title}</span><span class="chip code line">${P.id}</span><span class="chip">Project</span>${projStatus()}</div><div class="steps">${steps}</div></div>`;
+}
+
+/* ---------- Home ---------- */
+function viewHome() {
+  const needs = (S.phase < 2 || S.asks.length ? 1 : 0) + 1;
+  const running = S.phase === 2 || S.phase === 3 ? 1 : 0;
+  const prog = S.phase < 2 ? ['Spec and plan first', 0] : [doneCount() + ' / 9 milestones', doneCount() / 9 * 100];
+  const tile = (l, v, s) => `<div class="panel meter"><span class="label">${l}</span><div class="num">${v}</div><span class="small sub">${s}</span></div>`;
+  const row = (href, title, meta, kind, progT, pct, st, mr, k) => `<a class="rowlink" href="${href}"><div class="grow" style="flex-basis:240px"><div class="strong ell">${title}</div><div class="meta">${meta}</div></div><span class="kindc"><span class="chip">${kind}</span></span><div class="prog"><div class="small sub" style="margin-bottom:4px">${progT}</div><span class="bar s-${k}"><span class="fill" style="width:${pct}%"></span></span></div><div class="st">${st}${mr ? `<div class="small sub" style="margin-top:2px">${mr}</div>` : ''}</div></a>`;
+  const trig = S.triggers.map(t => `<div class="rowlink" data-key="t-${t.name}"><div class="grow" style="flex-basis:200px"><div class="mono strong">${t.name}</div><div class="small sub">${t.when}</div></div><span class="chip code line">${esc(t.formula)}</span>
+    <div class="seg" style="height:36px"><button style="height:26px" data-act="trig-on" data-arg="${t.name}" aria-pressed="${t.on}">On</button><button style="height:26px" data-act="trig-off" data-arg="${t.name}" aria-pressed="${!t.on}">Paused</button></div>
+    <div class="seg" style="height:36px"><button style="height:26px" data-act="trust-off" data-arg="${t.name}" aria-pressed="${!t.trusted}">Asks you</button><button style="height:26px" data-act="trust-on" data-arg="${t.name}" aria-pressed="${t.trusted}">Trusted</button></div>
+    ${S.trustAsk === t.name ? (t.spec ? `<div class="askbox in" style="flex:1 1 100%"><div class="strong">Trust ${t.name}?</div><div class="small" style="margin:4px 0 10px">Its runs pass both gates alone. Asks still wait for you. Nothing is merged.</div><div class="row"><button class="btn primary" data-act="trust-yes" data-arg="${t.name}">Trust this trigger</button><button class="btn quiet" data-act="trust-no">Cancel</button></div></div>` : `<div class="askbox in" style="flex:1 1 100%"><div class="strong">This trigger cannot be trusted yet</div><div class="small" style="margin:4px 0 10px">Trusted needs a formula and a locked standing spec.</div><button class="btn quiet" data-act="trust-no">Close</button></div>`) : ''}</div>`).join('');
+  return `<main class="page">
+  <div class="page-head"><div><h1 class="h1">Runs</h1><p class="sub">Everything the swarm is doing in ${P.repo}.</p></div></div>
+  <div class="panel pad"><label class="label" for="ask" style="margin-bottom:4px">What should the swarm build?</label><div class="row"><input class="input grow" id="ask" value="${esc(P.ask)}" style="flex-basis:280px"><button class="btn primary" data-act="new">Start a spec</button></div><span class="help">The lead asks until the spec is agreed, then sizes the work.</span></div>
+  <div class="tiles">${tile('Running now', running, running ? P.title : 'Nothing is running')}${tile('Needs you', needs, 'Waiting for your answer')}${tile('Workers busy', totalWorkers() + '<small> / ' + P.limits.workers + '</small>', 'Across all runs')}${tile('Turns today', fmt(totalTurns() + 96), 'No money shown. Turns and time.')}</div>
+  <div class="panel"><div class="panel-head"><h2 class="h2">Projects and runs</h2><span class="small sub">A project is many runs under one agreed spec and plan.</span></div><div class="lines">
+    ${row('#' + PH_ROUTE[S.phase], P.title, P.id + ' · started by You', 'Project', prog[0], prog[1], projStatus(), S.phase === 4 ? 'Not merged. Only you merge.' : '', S.phase === 4 ? 'ok' : 'run')}
+    ${OTHER_RUNS.map(r => row('#home', r.title, r.id + ' · started by ' + r.by + (r.trusted ? ' · Trusted' : ''), r.kind, r.prog, r.st[0] === 'ok' ? 100 : 20, status(...r.st), r.mr, r.st[0])).join('')}
+  </div></div>
+  <div class="panel"><div class="panel-head"><h2 class="h2">Triggers</h2><span class="small sub">A trigger starts a run. Trusted ones pass the gates alone.</span></div><div class="lines">${trig}</div></div>
+  </main>`;
+}
+
+/* ---------- Spec ---------- */
+const fullBtn = k => `<button class="btn quiet" style="height:36px" data-act="full" data-arg="${k}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg>Full screen</button>`;
+const KIND_ICON = { Person: '<circle cx="6" cy="3.5" r="2.2"/><path d="M1.5 11c.6-3 2.4-4 4.5-4s3.9 1 4.5 4"/>', Component: '<rect x="1.5" y="1.5" width="9" height="9" rx="2"/>', Store: '<ellipse cx="6" cy="3" rx="4.2" ry="1.8"/><path d="M1.8 3v6c0 1 1.9 1.8 4.2 1.8s4.2-.8 4.2-1.8V3"/>' };
+function archDiagram(ver) {
+  const nodes = ARCH.filter(n => n.v <= ver), by = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const W = 190, H = 80, cen = n => [n.x + (n.w || W) / 2, n.y + (n.h || H) / 2];
+  const clip = (n, tx, ty) => { const [cx, cy] = cen(n), dx = tx - cx, dy = ty - cy, s = Math.min(dx ? (n.w || W) / 2 / Math.abs(dx) : 1e9, dy ? (n.h || H) / 2 / Math.abs(dy) : 1e9); return [cx + dx * s, cy + dy * s]; };
+  let svg = '', labels = '';
+  const flow = ver >= LAST_VER ? FLOWS.find(f => f.id === S.selFlow) : null, cur = flow && flow.steps[S.flowStep];
+  const curKey = cur ? (cur[4] ? cur[1] + '-' + cur[0] : cur[0] + '-' + cur[1]) : '';
+  A_EDGES.forEach(([a, b, l]) => {
+    if (!by[a] || !by[b]) return;
+    const [bx, by2] = cen(by[b]), [ax, ay] = cen(by[a]), p = clip(by[a], bx, by2), q = clip(by[b], ax, ay);
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / d, uy = (q[1] - p[1]) / d, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, w = l.length * 5.6 + 10;
+    const key = a + '-' + b, has = ver >= LAST_VER && EDGE_IF[key], on = key === curKey, sel = has && S.selEdge === key;
+    svg += `<g data-key="e-${key}"><path class="edge ${on ? 'on' : sel ? 'selx' : ''}" d="M${p[0]} ${p[1]} L${q[0] - ux * 3} ${q[1] - uy * 3}" marker-end="url(#${on || sel ? 'ar-on' : 'ar'})"/>${has ? '' : `<rect class="elabg" x="${mx - w / 2}" y="${my - 8}" width="${w}" height="16" rx="3"/><text class="elab" x="${mx}" y="${my + 4}" text-anchor="middle">${l}</text>`}</g>`;
+    if (has) labels += `<button class="elabel${sel ? ' sel' : on ? ' on' : ''}" data-key="l-${key}" data-act="sel-edge" data-arg="${key}" style="left:${mx}px;top:${my}px" title="Show the interface on this arrow">${l}</button>`;
+  });
+  const lit = cur ? [cur[0], cur[1]] : [];
+  const html = nodes.map(n => `<div class="anode ${n.kind === 'Person' ? 'person' : n.kind === 'Store' ? 'store' : ''}${lit.includes(n.id) ? ' lit' : ''}" data-key="a-${n.id}" title="${n.kind}" style="left:${n.x}px;top:${n.y}px;width:${n.w || W}px;height:${n.h || H}px">
+    <div class="an"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">${KIND_ICON[n.kind]}</svg><span class="ell grow">${n.name}</span>${n.v === ver && ver > 1 ? '<span class="newdot" title="New in this version"></span>' : ''}</div><div class="at">${n.tech}</div><div class="ar">${n.role}</div></div>`).join('');
+  const CW = 1134, CH = Math.max(...nodes.map(n => n.y + (n.h || H))) + 44;
+  return `<div class="canvas" data-fit="w" data-w="${CW}" data-h="${CH}"><div class="gwrap" style="width:${CW}px;height:${CH}px"><div class="abound" style="left:284px;top:20px;width:834px;height:${CH - 36}px"><span>${P.repo} · runs in the browser</span></div><svg width="${CW}" height="${CH}">${MARKERS}${svg}</svg>${html}${labels}</div></div>`;
+}
+const partName = id => ARCH.find(n => n.id === id).name;
+/* Syntax colours for code and for the key and value rows of a contract. */
+const HL = /('[^']*')|\b([a-z]\w*)(?=\()|\b([A-Z]\w*)\b|(\d[\d.,/]*)|([{}()\[\]:,|<>])/g;
+function hl(code, tag = 'span') { let out = '', i = 0, m; HL.lastIndex = 0; while ((m = HL.exec(code))) { out += esc(code.slice(i, m.index)) + `<${tag} class="tk-${m[1] ? 's' : m[2] ? 'f' : m[3] ? 't' : m[4] ? 'n' : 'p'}">${esc(m[0])}</${tag}>`; i = HL.lastIndex; } return out + esc(code.slice(i)); }
+const hv = v => esc(v).replace(/(\d[\d.,/]*(?:\s?(?:ms|fps))?)|(\.[a-z]{2,4}\b)|\b(W3C)\b/g, (m, n, f, t) => `<span class="tk-${n ? 'n' : f ? 'f' : 't'}">${m}</span>`);
+const rowsHtml = rows => `<div class="kvc">${rows.map(r => `<span class="tk-k">${r[0]}</span><span>${hv(r[1])}</span>`).join('')}</div>`;
+function edgeItem(k) { const e = EDGE_IF[k], [a, b] = k.split('-'); return { key: 'e-' + k, group: 'if', kind: 'Interface', name: (l => l[0].toUpperCase() + l.slice(1))(A_EDGES.find(x => x[0] === a && x[1] === b)[2]), meta: partName(a) + ' → ' + partName(b), code: hl(e.sig), check: e.check || 'npm run check:types', what: e.check ? '312 cases' : 'both sides compile', edge: k }; }
+function contractList(ver) {
+  const items = ver >= LAST_VER ? Object.keys(EDGE_IF).map(edgeItem) : [];
+  CONTRACTS.filter(c => c.v <= ver && !(ver >= LAST_VER && c.id === 'c1')).forEach(c => items.push({ key: c.id, group: c.kind === 'Interface' ? 'if' : 'be', kind: c.kind, name: c.name, code: c.rows ? rowsHtml(c.rows) : hl(c.body), check: ver >= 3 ? c.check : null, what: c.what }));
+  if (ver >= 3) JUDGE.forEach((j, i) => items.push({ key: 'j' + i, group: 'you', kind: 'For you', name: j, judge: true }));
+  return items;
+}
+/* One card for every contract: an arrow's interface, a behaviour, or something for the person to judge. */
+function contractCard(it, here) {
+  return `<div class="cc" data-key="${it.key}"><div class="cc-h"><div class="grow"><div class="cc-n">${it.name}</div>${it.meta ? (here ? `<div class="cc-m">${it.meta}</div>` : `<button class="cc-m link" data-act="show-edge" data-arg="${it.edge}" title="Show this arrow">${it.meta}</button>`) : ''}</div><span class="cc-k">${it.kind}</span></div>
+    ${it.code ? `<div class="cc-code">${it.code}</div>` : ''}
+    <div class="cc-f">${it.check ? `${TICK}<span class="mono">${it.check}</span><span class="sub ell grow">${it.what}</span>` : `<span class="status s-warn"><span class="dot"></span>${it.judge ? 'You judge' : 'No check'}</span>`}</div></div>`;
+}
+const edgeCard = k => EDGE_IF[k] ? contractCard(edgeItem(k), true) : '';
+function flowsSection(agree) {
+  const f = FLOWS.find(x => x.id === S.selFlow), ids = [...new Set(f.steps.flatMap(s => [s[0], s[1]]))];
+  const X = id => 110 + ids.indexOf(id) * 220, W = 220 + (ids.length - 1) * 220, H = 104 + f.steps.length * 64, step = S.flowStep;
+  const lanes = ids.map(id => `<line class="life" x1="${X(id)}" y1="48" x2="${X(id)}" y2="${H - 12}"/><rect class="lane-h${f.steps[step] && (f.steps[step][0] === id || f.steps[step][1] === id) ? ' lit' : ''}" x="${X(id) - 78}" y="12" width="156" height="32" rx="8"/><text class="lane-t" x="${X(id)}" y="33" text-anchor="middle">${partName(id)}</text>`).join('');
+  const bands = f.steps.map((s, i) => `<rect class="fband${i === step ? ' on' : ''}" data-key="fb${f.id}${i}" x="8" y="${70 + i * 64}" width="${W - 16}" height="60" rx="8"/>`).join('');
+  const rows = f.steps.map((s, i) => {
+    const y = 108 + i * 64, x1 = X(s[0]), x2 = X(s[1]), dir = x2 > x1 ? 1 : -1, st = i === step ? 'on' : i < step || step >= f.steps.length ? '' : 'dim', mx = (x1 + x2) / 2;
+    return `<g class="frow ${st}" data-key="fs${f.id}${i}" data-act="flow-step" data-arg="${i}"><rect x="0" y="${y - 36}" width="${W}" height="60" fill="transparent"/><path class="edge ${i === step ? 'on' : ''}" ${s[4] ? 'style="stroke-dasharray:3 4"' : ''} d="M${x1 + dir * 12} ${y} L${x2 - dir * 4} ${y}" marker-end="url(#${i === step ? 'ar-on' : 'ar'})"/><circle class="fnum" cx="${x1}" cy="${y}" r="10"/><text class="fnum-t" x="${x1}" y="${y + 4}" text-anchor="middle">${i + 1}</text><text class="fcall" x="${x1 + dir * 20}" y="${y - 10}" text-anchor="${dir > 0 ? 'start' : 'end'}">${hl(s[2], 'tspan')}</text>${s[3] ? `<text class="fnote" x="${x1 + dir * 20}" y="${y + 18}" text-anchor="${dir > 0 ? 'start' : 'end'}">${esc(s[3])}</text>` : ''}</g>`;
+  }).join('');
+  const controls = `<div class="row"><div class="seg" style="max-width:100%;overflow-x:auto">${FLOWS.map(x => `<button data-act="sel-flow" data-arg="${x.id}" aria-pressed="${x.id === f.id}">${x.name}</button>`).join('')}</div><button class="btn" data-act="flow-play">${S.flowPlay ? 'Pause' : step >= f.steps.length - 1 ? 'Replay' : 'Play'}</button></div>`;
+  const canvas = `<div class="canvas" data-fit="w" data-w="${W}" data-h="${H}"><svg class="flowsvg" data-key="flow-${f.id}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${MARKERS}${bands}${lanes}${rows}</svg></div>`;
+  if (agree === 'parts') return { controls, canvas };
+  return `<section class="panel"><div class="sect"><div><h2 class="h2">Flows</h2><span class="small sub">Call order for the main actions.</span></div><div class="row">${fullBtn('flows')}${agree}</div></div>
+    <div class="pad-b">${controls}</div>${canvas}</section>`;
+}
+const SPEC_TABS = [['arch', 'Architecture'], ['flows', 'Flows'], ['tree', 'Code tree'], ['con', 'Contracts']];
+/* Program design: the file tree on the left, the call tree of one flow on the right. A click on either side selects the file on both. */
+const CHEV = open => `<svg class="chev${open ? ' open' : ''}" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
+function codeTree() {
+  const f = FLOWS.find(x => x.id === S.selFlow), calls = CALLS[f.id], used = new Set(calls.map(c => c[2])), sel = S.selFile;
+  const files = TREE.map(t => {
+    const hit = t.files.some(x => used.has(t.dir + '/' + x[0])), open = S.treeOpen[t.dir] != null ? S.treeOpen[t.dir] : hit;
+    return `<li data-key="d-${t.dir}"><button class="trow dir${hit ? '' : ' off'}" data-act="tree-toggle" data-arg="${t.dir}" aria-expanded="${open}">${CHEV(open)}<span>${t.dir}/</span><span class="path">${partName(t.part)}</span></button>${open ? `<ul>${t.files.map(x => { const id = t.dir + '/' + x[0], on = id === sel;
+      return `<li data-key="f-${id}"><button class="trow${used.has(id) ? '' : ' off'}" data-act="sel-file" data-arg="${id}" aria-pressed="${on}"><span>${x[0]}</span></button>${on ? `<ul>${x[1].map(sg => `<li><div class="trow sym"><span>${hl(sg)}</span></div></li>`).join('')}</ul>` : ''}</li>`; }).join('')}</ul>` : ''}</li>`;
+  }).join('');
+  let tree = '', d = -1;
+  calls.forEach((c, i) => {
+    tree += c[0] > d ? '<ul>' : '</li>' + '</ul></li>'.repeat(d - c[0]); d = c[0];
+    tree += `<li data-key="c-${f.id}${i}"><button class="trow" data-act="sel-file" data-arg="${c[2]}" aria-pressed="${c[2] === sel}"><span class="call">${hl(c[1])}${c[3] ? `<span class="nt">${c[3]}</span>` : ''}</span><span class="path">${c[2].replace('src/', '')}</span></button>`;
+  });
+  tree += '</li>' + '</ul></li>'.repeat(d) + '</ul>';
+  const seg = `<div class="seg" style="max-width:100%;overflow-x:auto">${FLOWS.map(x => `<button data-act="sel-flow" data-arg="${x.id}" aria-pressed="${x.id === f.id}">${x.name}</button>`).join('')}</div>`;
+  return `<div class="tabbar">${seg}</div><div class="treegrid divide"><div><span class="label">Files</span><div class="tree"><ul>${files}</ul></div></div><div><span class="label">Calls</span><div class="tree" data-key="calls-${f.id}">${tree}</div></div></div>`;
+}
+function chatHtml(ver) {
+  const c = S.chat; let log = '', prevLead = false;
+  const lead = (key, inner, q) => { const h = `<div class="msg lead${q ? ' q' : ''}" data-key="${key}">${prevLead ? '' : '<span class="who">Lead</span>'}${inner}</div>`; prevLead = true; return h; };
+  const me = (key, text) => { prevLead = false; return `<div class="msg me" data-key="${key}">${esc(text)}</div>`; };
+  CHAT.slice(0, c.i).forEach((m, i) => {
+    if (m.who === 'you') { log += me('b' + i, m.text); return; }
+    const ans = c.answers[i], waiting = m.wait && ans == null;
+    log += lead('b' + i, `<span>${esc(m.text)}</span>${m.ver ? `<button class="vchip" data-act="ver" data-arg="${m.ver}" aria-pressed="${ver === m.ver}"><span class="mono">v${m.ver}</span>${VER_NOTE[m.ver]}</button>` : ''}${waiting ? `<div class="picks">${m.wait.map((o, k) => `<button class="btn" data-act="pick" data-arg="${i}:${k}">${o}</button>`).join('')}</div>` : ''}`, waiting);
+    if (m.wait && ans != null) { log += me('b' + i + 'a', m.wait[ans]); if (ans !== m.pick) log += lead('b' + i + 'x', `<span>${m.alt}</span><span class="meta">Mockup: continues with ${m.cont}.</span>`); }
+  });
+  (c.typed || []).forEach((t, i) => { log += me('ty' + i, t) + lead('ty' + i + 'r', '<span>Noted. <span class="sub">The mockup plays a script.</span></span>'); });
+  if (c.typing) log += lead('typing', '<span class="typing"><span></span><span></span><span></span></span>');
+  return log;
+}
+function viewSpec() {
+  const c = S.chat, ver = S.viewVer || 0, done = S.ver >= LAST_VER && c.i >= CHAT.length, locked = S.phase >= 1;
+  let tab = S.specTab || 'arch'; if ((tab === 'flows' || tab === 'tree') && ver < LAST_VER) tab = 'arch';
+  const agreedN = SPEC_TABS.filter(t => S.agreed[t[0]]).length, tabName = SPEC_TABS.find(t => t[0] === tab)[1];
+  const tabs = SPEC_TABS.map(([k, l]) => `<button data-act="spec-tab" data-arg="${k}" aria-pressed="${tab === k}" class="${(k === 'flows' || k === 'tree') && ver < LAST_VER ? 'dimtab' : ''}">${S.agreed[k] || locked ? TICK : ''}${l}</button>`).join('');
+  const pills = S.ver ? `<div class="seg code">${[1, 2, 3, 4, 5].filter(v => v <= S.ver).map(v => `<button data-act="ver" data-arg="${v}" aria-pressed="${v === ver}">v${v}</button>`).join('')}</div>` : '';
+  const action = locked ? `${status('ok', 'Locked v' + LAST_VER)}<a class="btn" href="#plan">Project plan</a>`
+    : agreedN === SPEC_TABS.length ? `<button class="btn quiet" data-act="unagree" data-arg="${tab}">Reopen</button><button class="btn primary ${S.locking ? 'off' : ''}" data-act="lock">Lock and get a plan</button>`
+    : `${S.agreed[tab] ? `<button class="btn quiet" data-act="unagree" data-arg="${tab}">Reopen</button>` : `<button class="btn primary ${done && ver === LAST_VER ? '' : 'off'}" data-act="agree" data-arg="${tab}">Agree ${tabName.toLowerCase()}</button>`}`;
+  let body;
+  if (!ver) body = '<div class="pad sub">The first draft appears here.</div>';
+  else if (tab === 'arch') body = `<div class="tabbar"><span></span>${fullBtn('arch')}</div>${archDiagram(ver)}${ver >= LAST_VER ? `<div class="pad divide">${edgeCard(S.selEdge)}</div>` : ''}`;
+  else if (tab === 'flows') { const p = flowsSection('parts'); body = `<div class="tabbar">${p.controls}${fullBtn('flows')}</div>${p.canvas}`; }
+  else if (tab === 'tree') body = codeTree();
+  else {
+    const all = contractList(ver), groups = [['if', 'Interfaces'], ['be', 'Behaviour'], ['you', 'Yours'], ['all', 'All']].filter(g => g[0] === 'all' || all.some(it => it.group === g[0]));
+    const f = groups.some(g => g[0] === S.conFilter) ? S.conFilter : groups[0][0], items = all.filter(it => f === 'all' || it.group === f);
+    body = `<div class="tabbar"><div class="seg" style="max-width:100%;overflow-x:auto">${groups.map(g => `<button data-act="con-filter" data-arg="${g[0]}" aria-pressed="${f === g[0]}">${g[1]}<span class="cnt">${g[0] === 'all' ? all.length : all.filter(it => it.group === g[0]).length}</span></button>`).join('')}</div></div><div class="pad-b ccgrid">${items.map(it => contractCard(it)).join('')}</div>`;
+  }
+  const lockNote = S.locking ? `<div class="note in" style="justify-content:flex-start">${status('run', S.locking === 1 ? 'Sizing the work' : 'Project. Too big for one run. Writing the plan', 'spin')}</div>` : '';
+  return projBar() + `<main class="page"><div class="grid2 chat">
+  <section class="panel chatp"><div class="panel-head"><div class="row"><h2 class="h2">Lead</h2><span class="chip line">${MODELS.lead}</span></div><button class="btn quiet" style="height:36px" data-act="chat-replay">Replay</button></div>
+    <div class="chatlog divide" id="chatlog">${chatHtml(ver)}</div>
+    <div class="row pad divide"><input class="input grow" id="say" placeholder="Reply"><button class="btn" data-act="say">Send</button></div></section>
+  <div class="stack">
+    <div class="dochead"><div class="seg">${tabs}</div>${pills}<span class="grow"></span>${action}</div>${lockNote}
+    <section class="panel" data-key="tab-${ver ? tab : 'none'}">${body}</section>
+  </div></div></main>`;
+}
+
+/* ---------- Milestone graph (plan and build) ---------- */
+function msGraph(live) {
+  const sel = S.selMs;
+  const edges = MS.flatMap(m => m.needs.map(n => {
+    const a = MS[n - 1]; let cls = '', mk = 'ar';
+    if (live) { const sa = mst(n).st, sb = mst(m.n).st; if (sa === 'done' && sb === 'done') { cls = 'ok'; mk = 'ar-ok'; } else if (sa === 'done' && ACTIVE.includes(sb)) { cls = 'on'; mk = 'ar-on'; } }
+    else if (n === sel || m.n === sel) { cls = 'hl'; mk = 'ar-hl'; } else cls = 'dim';
+    return curve(a.x + 168, a.y + 42, m.x, m.y + 42, cls, mk);
+  })).join('');
+  const nodes = MS.map(m => {
+    const s = live ? mst(m.n) : null, k = s ? MST[s.st][0] : 'idle';
+    const cls = s ? (k === 'run' ? 'g-run' : k === 'ok' ? 'g-ok' : k === 'warn' ? 'g-warn' : s.st === 'dropped' ? 'g-off' : '') + (s.doneAt >= S.tick - 2 && s.st === 'done' ? ' close' : '') : '';
+    const lt = s && s.planned ? liveTasks(s) : null;
+    const right = s ? (lt ? tasksDone(s) + '/' + lt.length + (s.st === 'needs' ? '' : ' tasks') : s.budget + ' turns') : m.turns + ' turns';
+    const pips = s && s.st === 'work' ? `<span class="pips">${[...new Set(liveTasks(s).map(t => t.chain))].map((c, i) => `<i class="${i < runWorkers(s) ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    const pct = lt ? tasksDone(s) / lt.length * 100 : 0;
+    return `<button class="gnode card ${cls}${sel === m.n ? ' sel' : ''}" data-key="ms${m.n}" data-act="sel-ms" data-arg="${m.n}" title="${LT(m)}" style="left:${m.x}px;top:${m.y}px">${pips}<span class="m">${m.id}</span><span class="t">${m.title}</span><span class="b">${s ? mStatus(s) : `<span class="shp">${laneIcon(m.chains)}${shapeWord(m)}</span>`}<span>${right}</span></span>${s ? `<span class="gbar" style="width:${pct}%"></span>` : ''}</button>`;
+  }).join('');
+  return `<div class="canvas" style="border-radius:0" data-fit="w" data-w="1080" data-h="372"><div class="gwrap" style="width:1080px;height:372px"><svg width="1080" height="372">${MARKERS}${edges}</svg>${nodes}${!live && S.pauseFirst ? '<div class="pgate" data-key="pgate"><span>Stops here. You review, then continue.</span></div>' : ''}</div></div>`;
+}
+
+/* ---------- Project plan ---------- */
+const PLAN_CHECKS = [['Schema', 'Matches the project_plan schema'], ['Milestones', '9 of at most 40'], ['No cycles', 'The needs graph has no cycle'], ['Coverage', 'Every part and contract has a milestone'], ['Checks', 'Every milestone has a machine check'], ['No overlap', 'Parallel milestones never share files'], ['Turns', '1,920 of 6,000']];
+const RULES = [['retry', 'Retry a failed task', 'Automatic'], ['rewrite', 'Rewrite a task spec'], ['fix', 'Add a fix task'], ['shape', 'Choose solo or parallel'], ['split', 'Split a milestone inside its budget'], ['need', 'Add a discovery a contract needs'], ['turns', 'Give more turns or time'], ['extra', 'Add a discovery outside the spec'], ['drop', 'Drop a milestone'], ['spec', 'Change the spec', 'Only you'], ['merge', 'Merge the result', 'Only you']];
+const LOCK = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>';
+/* The shape of a milestone as a picture: one line per worker, one dot per task, in the order they run. */
+const laneIcon = n => `<svg class="lanei" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">${Array.from({ length: Math.min(n, 4) }, (_, i) => { const y = n === 1 ? 6 : 1.5 + i * 9 / (Math.min(n, 4) - 1); return `<path d="M1 ${y}h12"/>`; }).join('')}</svg>`;
+const shapeWord = m => m.chains === 1 ? 'Solo' : m.chains + ' workers';
+function shapeSvg(m) {
+  const ts = m.tasks, depth = []; ts.forEach((t, i) => depth[i] = t.needs.length ? 1 + Math.max(...t.needs.map(k => depth[k - 1])) : 0);
+  const cols = Math.max(...depth) + 1, W = 340, bw = Math.min(62, (W - 30) / cols - 6), H = 8 + m.chains * 24, X = d => 30 + d * (bw + 6), Y = c => 6 + c * 24;
+  let links = '', blocks = '', labels = '';
+  for (let c = 0; c < m.chains; c++) labels += `<text class="slab" x="0" y="${Y(c) + 12}">w${c + 1}</text>`;
+  ts.forEach((t, i) => {
+    t.needs.forEach(k => { const a = ts[k - 1], x1 = X(depth[k - 1]) + bw, y1 = Y(a.chain) + 8, x2 = X(depth[i]), y2 = Y(t.chain) + 8; links += a.chain === t.chain ? `<path class="strack" d="M${x1} ${y1}H${x2}"/>` : `<path class="slink" d="M${x1 - 6} ${y1 + (y2 > y1 ? 8 : -8)}V${y2}H${x2}"/>`; });
+    blocks += `<rect class="sblk" x="${X(depth[i])}" y="${Y(t.chain)}" width="${bw}" height="16" rx="4"><title>${LT(t)}</title></rect>`;
+  });
+  return `<svg class="shape" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${links}${blocks}${labels}</svg>`;
+}
+/* One milestone, as a card: a title, one sentence, five plain rows. */
+function msDetail(m) {
+  const link = k => `<button class="mlink" data-act="sel-ms" data-arg="${k}">${k}. ${MS[k - 1].title}</button>`;
+  const blocks = MS.filter(x => x.needs.includes(m.n)).map(x => x.n);
+  return `<div class="mcard"><h2 class="h2">${m.n}. ${LT(m)}</h2><p class="sub">${m.goal}</p>
+  <dl>
+    <dt>Depends on</dt><dd>${m.needs.length ? m.needs.map(link).join('') : 'Nothing'}</dd>
+    <dt>Blocks</dt><dd>${blocks.length ? blocks.map(link).join('') : 'Nothing'}</dd>
+    <dt>Parallelism</dt><dd>${m.chains === 1 ? '1 worker (solo)' : m.chains + ' workers in parallel'}</dd>
+    <dt>Budget</dt><dd>${m.turns} turns</dd>
+    <dt>Check</dt><dd class="mono">${m.checks.map(c => `<div>${c[0]}</div>`).join('')}</dd>
+  </dl></div>`;
+}
+function viewPlan() {
+  const m = MS[S.selMs - 1], approved = S.phase >= 2, ok = S.planChecks >= PLAN_CHECKS.length && !S.replan, tab = S.planTab || 'ms';
+  const checks = PLAN_CHECKS.map((c, i) => `<span class="pcheck" title="${c[1]}">${S.replan ? '<span class="dot s-idle"></span>' : i < S.planChecks ? TICK : i === S.planChecks ? '<span class="dot spin s-run"></span>' : '<span class="dot s-idle"></span>'}${c[0]}</span>`).join('');
+  const action = approved ? `${status('ok', 'Approved')}<a class="btn" href="#build">Open the build</a>`
+    : S.replan ? status('run', 'Replanning', 'spin')
+    : S.replanOpen ? `<input class="input" id="replan-note" placeholder="What should change?" style="flex:1 1 220px"><button class="btn" data-act="replan-send">Send</button>`
+    : `<button class="check ptoggle" data-act="pause-toggle" aria-pressed="${!!S.pauseFirst}" ><span class="box"></span>Stop after milestone 1 for my review</button><button class="btn quiet" data-act="replan-open">Replan</button><button class="btn primary ${ok ? '' : 'off'}" data-act="approve">Approve and start</button>`;
+  const solo = MS.filter(x => x.chains === 1).length;
+  const body = tab === 'rules' ? `<section class="panel wholist"><h2 class="h2">After you approve, who decides what</h2>${RULES.map(r => `<div data-key="rule-${r[0]}"><span>${r[1]}</span>${r[2] ? `<span class="locked">${LOCK}${r[2]}</span>` : `<div class="seg sm">${[['lead', 'Lead decides'], ['you', 'Asks you']].map(o => `<button data-act="decide" data-arg="${r[0]}:${o[0]}" aria-pressed="${S.decides[r[0]] === o[0]}">${o[1]}</button>`).join('')}</div>`}</div>`).join('')}</section>`
+    : `<div class="grid2 plan"><section class="panel"><div class="tabbar"><div class="row" style="gap:6px 14px">${checks}</div>${fullBtn('ms')}</div>${msGraph(false)}
+      <div class="row pad divide"><span class="chip">9 milestones</span><span class="chip">${solo} solo</span><span class="chip">2 at once</span><span class="chip">1,920 / 6,000 turns</span><span class="chip">about 17 h</span></div></section>
+    <section class="panel" style="overflow:hidden" data-key="msd-${m.n}">${msDetail(m)}</section></div>`;
+  return projBar() + `<main class="page"><div class="stack">
+  <div class="dochead"><div class="seg"><button data-act="plan-tab" data-arg="ms" aria-pressed="${tab === 'ms'}">Milestones</button><button data-act="plan-tab" data-arg="rules" aria-pressed="${tab === 'rules'}">Who decides</button></div><span class="chip code line">plan v${S.planVer}</span><span class="grow"></span>${action}</div>
+  ${body}</div></main>`;
+}
+
+/* ---------- Build ---------- */
+const WHO = { code: 'Code', lead: 'Lead', worker: 'Worker', verifier: 'Verifier', you: 'You' };
+function feedHtml(n, max) {
+  const items = S.feed.filter(f => n == null || f.n === n).slice(0, max || 40);
+  return items.length ? items.map(f => `<div class="arow in" data-key="f${f.id}"><span class="t">${f.at}</span><span class="dot s-${f.kind}"></span><span class="w">${WHO[f.who]}</span><span class="tx">${esc(f.text)}</span>${n == null && f.n ? `<a class="m" href="#run-${f.n}">${f.n}. ${MS[f.n - 1].title}</a>` : ''}</div>`).join('') : '<div class="arow"><span class="tx sub">Nothing yet.</span></div>';
+}
+function activity(n) {
+  const count = S.feed.filter(f => n == null || f.n === n).length;
+  return `<section class="panel"><div class="tabbar"><h2 class="h2">Activity</h2>${count > 6 ? `<button class="btn quiet" style="height:36px" data-act="feed-all">${S.feedAll ? 'Show less' : 'Show all'}</button>` : ''}</div><div class="alist${S.feedAll ? ' all' : ''}">${feedHtml(n, S.feedAll ? 80 : 6)}</div></section>`;
+}
+function asksBar(n) {
+  return S.asks.filter(a => n == null || a.n === n).map(a => `<div class="askrow in" data-key="ask-${a.id}"><span class="dot s-warn live"></span><span class="strong">${a.title}</span><span class="sub">${a.text}</span><span class="grow"></span>${a.opts.map(o => `<button class="btn ${o[2] === 1 ? 'primary' : o[2] === 2 ? 'danger' : ''}" data-act="ask" data-arg="${a.id}:${o[1]}">${o[0]}</button>`).join('')}</div>`).join('');
+}
+const STAGES = ['Plan', 'Work', 'Merge', 'Review', 'Project merge'];
+const stageIx = s => ({ planning: 0, work: 1, needs: 1, merge: 2, review: 3, pmerge: 4, done: 5, dropped: -1 }[s.st] ?? -1);
+function msCard(onBuild) {
+  const M = MS[S.selMs - 1], s = mst(M.n), started = !!s.run, ok = s.checksOk || s.st === 'done';
+  const link = k => onBuild ? `<button class="mlink" data-act="sel-ms" data-arg="${k}">${k}. ${MS[k - 1].title}</button>` : `<a class="mlink" href="#run-${k}">${k}. ${MS[k - 1].title}</a>`;
+  const rows = started ? [
+    ['Run', `<span class="mono">${s.run}</span>`],
+    ['Tasks', s.planned ? tasksDone(s) + ' / ' + liveTasks(s).length : 'Being written'],
+    ['Turns', s.used + ' / ' + s.budget],
+  ] : [
+    ['Depends on', M.needs.length ? M.needs.map(link).join('') : 'Nothing'],
+    ['Parallelism', M.chains === 1 ? '1 worker (solo)' : M.chains + ' workers in parallel'],
+    ['Budget', M.turns + ' turns'],
+  ];
+  rows.push(['Lead', MODELS.lead], ['Workers', MODELS.worker], ['Verifier', MODELS.verifier]);
+  return `<div class="mcard"><div class="mhead"><h2 class="h2">${M.n}. ${LT(M)}</h2>${mStatus(s)}</div><p class="sub">${M.goal}</p>
+  <dl>${rows.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+    <dt>Check</dt><dd class="mono">${M.checks.map(c => `<span class="ck">${ok ? TICK : ''}${c[0]}</span>`).join('')}</dd>
+  </dl>${onBuild ? `<a class="btn ${started ? 'primary' : ''} wide" href="#run-${M.n}">Open run</a>` : ''}</div>`;
+}
+function viewBuild() {
+  const fin = S.phase >= 3 ? `<div class="note ok"><span>${status('ok', S.phase === 3 ? 'All milestones merged. Final review is running.' : 'Built. The merge request is open, not merged.')}</span><a class="btn" href="#${S.phase === 3 ? 'review' : 'report'}">${S.phase === 3 ? 'Open the final review' : 'Open the report'}</a></div>` : '';
+  return projBar() + `<main class="page"><div class="stack">${fin}${asksBar()}
+  <div class="grid2 plan"><div class="stack">
+    <section class="panel"><div class="tabbar"><div class="row"><span class="chip">${doneCount()} / 9 milestones</span><span class="chip">${fmt(totalTurns())} / ${fmt(P.limits.turns)} turns</span><span class="chip">${elapsed()}</span></div>${fullBtn('ms')}</div>${msGraph(true)}</section>
+    ${activity(null)}
+  </div><section class="panel" style="overflow:hidden" data-key="msl-${S.selMs}">${msCard(true)}</section></div></div></main>`;
+}
+
+/* ---------- A run inside a milestone ---------- */
+function layoutTasks(s) {
+  const ts = liveTasks(s), depth = {};
+  const dep = t => depth[t.k] ?? (depth[t.k] = (() => { const ns = t.needs.filter(k => !s.tasks[k - 1].removed); return ns.length ? 1 + Math.max(...ns.map(k => dep(s.tasks[k - 1]))) : 0; })());
+  const lanes = [...new Set(ts.map(t => t.chain))].sort((a, b) => a - b), pos = {}; let maxD = 0;
+  ts.forEach(t => { const d = dep(t); maxD = Math.max(maxD, d); pos[t.k] = { x: 128 + d * 216, y: 18 + lanes.indexOf(t.chain) * 104 }; });
+  return { pos, lanes, w: 128 + maxD * 216 + 168 + 20, h: 18 + lanes.length * 104 - 6, maxR: lanes.length };
+}
+function selTaskOf(s) { const ts = liveTasks(s); let k = S.selTask[s.n]; let t = ts.find(x => x.k === k); if (!t) t = ts.find(x => ['running', 'gate', 'failed', 'rewrite'].includes(x.st)) || ts.find(x => x.st !== 'done') || ts[0]; return t; }
+function taskGraph(s) {
+  const M = MS[s.n - 1];
+  if (!s.planned) return `<div class="canvas"><div class="gwrap" style="height:300px"><div class="empty">${s.st === 'planning' ? status('run', 'The lead is writing the task specs', 'spin') : '<span class="strong" style="color:var(--text)">No tasks yet</span>'}${M.needs.length && !s.run ? `<span class="small">Waiting for ${M.needs.map(k => `<a href="#run-${k}">${k} ${MS[k - 1].title}</a>`).join(' and ')}.</span>` : ''}</div></div></div>`;
+  const L = layoutTasks(s), sel = selTaskOf(s);
+  let h = L.h, extra = '', eextra = '';
+  if (s.n === 5 && S.disc) {
+    const p = { x: 128 + 216, y: 18 + L.maxR * 104 }, src = L.pos[1]; h += 104;
+    const lab = S.disc.st === 'proposed' ? status('warn', 'Proposed. Waits', 'live') : S.disc.st === 'added' ? status('ok', 'Added to 8') : status('idle', 'Later');
+    extra = `<div class="gnode dashed in" data-key="disc" style="left:${p.x}px;top:${p.y}px"><span class="m">${P.id}.5.6</span><span class="t">Pen pressure curves</span><span class="b">${lab}</span></div>`;
+    eextra = `<path class="edge" style="stroke-dasharray:3 4" d="M${src.x + 168} ${src.y + 42} C${src.x + 192} ${src.y + 42} ${p.x - 30} ${p.y + 42} ${p.x - 2} ${p.y + 42}" marker-end="url(#ar)"/>`;
+  }
+  const edges = liveTasks(s).flatMap(t => t.needs.filter(k => !s.tasks[k - 1].removed).map(k => { const a = L.pos[k], b = L.pos[t.k], da = s.tasks[k - 1].st === 'done'; const on = da && ['running', 'gate', 'rewrite', 'failed'].includes(t.st); return curve(a.x + 168, a.y + 42, b.x, b.y + 42, da && t.st === 'done' ? 'ok' : on ? 'on' : '', da && t.st === 'done' ? 'ar-ok' : on ? 'ar-on' : 'ar'); })).join('');
+  const nodes = liveTasks(s).map(t => { const p = L.pos[t.k], k = TST[t.st][0]; return `<button class="gnode card in ${k === 'run' ? 'g-run' : k === 'ok' ? 'g-ok' : k === 'bad' ? 'g-bad' : ''}${t.doneAt >= S.tick - 2 && t.st === 'done' ? ' close' : ''}${sel === t ? ' sel' : ''}" data-key="t${s.n}-${t.k}" data-act="sel-task" data-arg="${s.n}:${t.k}" title="${LT(t)}" style="left:${p.x}px;top:${p.y}px"><span class="m">${tid(s, t)}${t.fix ? ' · fix' : t.added ? ' · added' : ''}</span><span class="t">${t.title}</span><span class="b">${tStatus(t)}<span>${t.st === 'blocked' || t.st === 'ready' ? '' : t.used + ' / 40'}</span></span>${t.st === 'running' ? `<span class="gbar" style="width:${(t.len - t.left) / t.len * 100}%"></span>` : ''}</button>`; }).join('');
+  const W = Math.max(L.w, 480), cw = s.cw || {};
+  const lanes = L.lanes.map((c, i) => `<div class="wlane" data-key="lane${s.n}-${c}" style="top:${10 + i * 104}px;width:${W - 16}px"><span>${cw[c] ? 'worker-' + cw[c] : 'worker'}<small>${MODELS.worker.replace(', ', '<br>')}</small></span></div>`).join('');
+  return `<div class="canvas" data-fit="w" data-w="${W}" data-h="${h + 12}"><div class="gwrap" style="width:${W}px;height:${h + 12}px">${lanes}<svg width="${W}" height="${h + 12}">${MARKERS}${edges}${eextra}</svg>${nodes}${extra}</div></div>`;
+}
+const GATES = ['Tests', 'Lint', 'Types', 'Verifier'];
+function taskCard(s) {
+  if (!s.planned) return '';
+  const t = selTaskOf(s), live = liveTasks(s);
+  const link = x => `<button class="mlink" data-act="sel-task" data-arg="${s.n}:${x.k}">${x.title}</button>`;
+  const deps = t.needs.map(k => s.tasks[k - 1]).filter(x => !x.removed), blocks = live.filter(x => x.needs.includes(t.k));
+  const gate = GATES.map((g, i) => { const v = t.gate[i]; return `<span class="gatec ${v === 2 ? 'p' : v === 1 ? 'r' : v === 3 ? 'f' : ''}">${v === 2 ? TICK : v === 1 ? '<span class="dot spin"></span>' : v === 3 ? '<span class="dot s-bad"></span>' : ''}${g}</span>`; }).join('');
+  const failed = t.st === 'failed' || (t.attempt > 1 && t.st !== 'done');
+  const begun = t.st !== 'blocked' && t.st !== 'ready';
+  const diff = S.diffOpen && begun ? `<pre class="code-block box"><span class="sub">--- a/${t.files[0]}\n+++ b/${t.files[0]}</span>\n<span class="diff-a">+ // ${esc(LT(t))}</span>\n<span class="diff-a">+ export function ${t.files[0].split('/').pop().split('.')[0].replace(/\W/g, '')}Impl() { /* ${t.total} turns of work */ }</span>\n<span class="diff-d">- throw new Error('not built yet')</span></pre>` : '';
+  return `<div class="mcard"><div class="mhead"><h2 class="h2">${LT(t)}</h2>${tStatus(t)}</div><p class="sub mono">${tid(s, t)}</p>
+  <dl>
+    <dt>Worker</dt><dd>${t.worker || 'None yet'}</dd>
+    <dt>Model</dt><dd>${MODELS.worker}</dd>
+    <dt>Verifier</dt><dd>${MODELS.verifier}</dd>
+    <dt>Depends on</dt><dd>${deps.map(link).join('') || 'Nothing'}</dd>
+    <dt>Blocks</dt><dd>${blocks.map(link).join('') || 'Nothing'}</dd>
+    <dt>Turns</dt><dd>${t.used} / 40</dd>
+    <dt>Files</dt><dd class="mono">${t.files.map(f => `<span>${f}</span>`).join('')}</dd>
+    <dt>Done when</dt><dd>${t.done.map(d => `<span class="ck">${t.st === 'done' ? TICK : ''}${esc(d)}</span>`).join('')}</dd>
+    <dt>Gate</dt><dd><div class="row">${gate}</div></dd>
+    ${failed ? `<dt>Failed</dt><dd>${t.why}</dd>` : ''}${t.fix ? '<dt>Origin</dt><dd>Fix for a failed merge check</dd>' : t.added ? '<dt>Origin</dt><dd>Discovery you added</dd>' : ''}
+  </dl>${begun ? `<button class="btn wide" data-act="diff" aria-pressed="${S.diffOpen}">${S.diffOpen ? 'Hide diff' : 'Show diff'}</button>${diff}` : ''}</div>`;
+}
+function viewRun(n) {
+  const M = MS[n - 1], s = mst(n), cur = s.run ? stageIx(s) : -1;
+  const steps = STAGES.map((l, i) => `<span class="stp ${i ? 'nf ' : ''}${i < cur ? 'done' : i === cur ? 'cur' : 'todo'}"><span class="mark"></span>${l}</span>`).join('');
+  const pick = MS.map(x => { const k = MST[mst(x.n).st]; return `<a href="#run-${x.n}" class="${x.n === n ? 'on' : ''}" title="${x.title}"><span class="dot s-${k[0]}"></span>${x.n}</a>`; }).join('');
+  const w = runWorkers(s);
+  const chips = s.run ? `${s.planned ? `<span class="chip">${tasksDone(s)} / ${liveTasks(s).length} tasks</span>` : ''}<span class="chip">${s.used} / ${s.budget} turns</span>${w ? `<span class="chip">${w} ${w === 1 ? 'worker' : 'workers'}</span>` : ''}` : '';
+  const sel = s.planned ? selTaskOf(s).k : 0;
+  return projBar() + `<div class="runbar"><div class="crumb"><a href="#build">Build</a><span class="sep">/</span><span class="strong">${n}. ${LT(M)}</span>${mStatus(s)}</div><div class="steps">${steps}</div></div>
+  <main class="page"><div class="stack">${asksBar(n)}
+  <div class="grid2 plan"><div class="stack">
+    <section class="panel"><div class="tabbar"><div class="mspick">${pick}</div><div class="row">${chips}${s.planned ? fullBtn('tasks') : ''}</div></div>${taskGraph(s)}</section>
+    ${activity(n)}
+  </div><section class="panel" style="overflow:hidden" data-key="tc-${n}-${sel}">${taskCard(s) || msCard(false)}</section></div></div></main>`;
+}
+
+/* ---------- Final review and report ---------- */
+function viewReview() {
+  const n = CONTRACTS.length, fr = S.phase >= 4 ? 99 : S.fr;
+  const rows = CONTRACTS.map((c, i) => { const dropped = c.by === 6 && S.dropFilters; const st = fr >= i + 2 ? (dropped ? status('idle', 'Not built') : status('ok', 'Met')) : fr === i + 1 ? status('run', 'Checking', 'spin') : status('idle', 'Waiting'); return `<tr><td><div class="strong">${c.name}</div><div class="small sub">${c.kind}</div></td><td><div class="mono small" style="color:var(--accent-t)">${c.check}</div><div class="small sub">${c.what}</div></td><td class="small"><a href="#run-${c.by}">${c.by} ${MS[c.by - 1].title}</a></td><td>${st}</td></tr>`; }).join('');
+  const all = MS.filter(m => mst(m.n).st === 'done').flatMap(m => m.checks.map(c => [m, c]));
+  const cs = all.map(([m, c]) => `<div class="li">${fr >= n + 2 ? TICK : fr === n + 1 ? '<span class="dot spin s-run"></span>' : '<span class="dot s-idle"></span>'}<div><div class="mono small">${c[0]}</div><div class="small sub">${m.n} ${m.title}</div></div></div>`).join('');
+  return projBar() + `<main class="page">
+  <div class="page-head"><div><h1 class="h1">Final review</h1><p class="sub">A fresh lead session checks the whole project against the spec, contract by contract. Then code runs every check on ${P.branch}.</p></div>${S.phase >= 4 ? `<a class="btn primary" href="#report">Open the report</a>` : status('run', 'Running', 'spin')}</div>
+  <div class="grid2"><section class="panel"><div class="panel-head"><h2 class="h2">Contracts</h2><span class="small sub">${Math.min(n, Math.max(0, fr - 1))} of ${n} checked</span></div><div class="scroll-x"><table class="tbl"><tr><th>Contract</th><th>Check</th><th>Built by</th><th>Result</th></tr>${rows}</table></div></section>
+  <div class="stack"><section class="panel"><div class="panel-head"><h2 class="h2">Every check, once more</h2>${fr >= n + 2 ? status('ok', all.length + ' of ' + all.length + ' green') : fr === n + 1 ? status('run', 'Running', 'spin') : status('idle', 'After the contracts')}</div><div class="pad-b">${cs}</div></section>
+  <section class="panel"><div class="panel-head"><h2 class="h2">For you to judge</h2></div><div class="pad-b"><p class="small sub" style="margin-bottom:8px">Yours to mark. They are in the report.</p>${JUDGE.map(j => `<div class="li"><span class="dot s-warn"></span><span class="small">${j}</span></div>`).join('')}</div></section></div></div></main>`;
+}
+function viewReport() {
+  const tab = S.repTab || 'demo', nc = demoChecks().length;
+  const notDone = [...(S.dropFilters ? ['Filters, dropped by you'] : []), ...(S.disc && S.disc.st !== 'added' ? ['Pen pressure curves, left for later'] : []), 'PSD files, not in the spec'];
+  const note = m => { const s = mst(m.n), out = []; if (s.st === 'dropped') return 'Dropped by you.'; if (s.tasks.some(t => t.attempt === 3)) out.push('One task failed twice. Spec rewritten, then passed.'); else if (s.tasks.some(t => t.attempt === 2)) out.push('One task passed on its retry.'); if (s.regressed) out.push('First merge broke a milestone 4 check. Undone, then fixed.'); if (s.granted) out.push('Got 80 more turns.'); if (m.n === 5 && S.disc) out.push('Found pen pressure curves: ' + (S.disc.st === 'added' ? 'added to milestone 8.' : 'left for later.')); return out.join(' '); };
+  const ev = MS.map(m => { const s = mst(m.n); return `<tr><td><a href="#run-${m.n}" class="strong">${m.n}. ${LT(m)}</a></td><td>${s.st === 'dropped' ? status('idle', 'Dropped') : m.checks.map(c => `<div class="li" style="padding:1px 0">${TICK}<span class="mono small">${c[0]}</span></div>`).join('')}</td><td class="small" style="white-space:nowrap">${s.st === 'dropped' ? '' : s.used + ' / ' + s.budget}</td><td class="small sub">${note(m)}</td></tr>`; }).join('');
+  const card = `<div class="mcard"><div class="mhead"><h2 class="h2">${P.title}</h2>${status('ok', 'Built')}</div><p class="sub">Built from spec v${LAST_VER} and plan v${S.planVer}.</p>
+  <dl>
+    <dt>Milestones</dt><dd>${doneCount()} / 9</dd>
+    <dt>Checks</dt><dd>${nc} / ${nc} green</dd>
+    <dt>Turns</dt><dd>${fmt(totalTurns())} / ${fmt(P.limits.turns)}</dd>
+    <dt>Time</dt><dd>${elapsed()}</dd>
+    <dt>Not done</dt><dd>${notDone.map(x => `<span>${x}</span>`).join('')}</dd>
+    <dt>Demo format</dt><dd><span>Screen recording, then terminal</span><span class="sub">Chosen by the lead</span></dd>
+    <dt>To judge</dt><dd>${JUDGE.map((j, i) => `<button class="check" data-act="judge" data-arg="${i}" aria-pressed="${!!(S.judged || {})[i]}"><span class="box"></span>${j}</button>`).join('')}</dd>
+  </dl></div>`;
+  const body = tab === 'ev' ? `<section class="panel"><div class="scroll-x"><table class="tbl"><tr><th>Milestone</th><th>Checks</th><th>Turns</th><th>Notes</th></tr>${ev}</table></div></section>`
+    : tab === 'les' ? `<section class="panel"><div class="lines nofirst">${S.lessons.filter(l => l.from.startsWith(P.id)).map(l => lessonRow(l)).join('')}</div></section>`
+    : `<div class="grid2 plan">${demoPlayer()}<section class="panel" style="overflow:hidden">${card}</section></div>`;
+  return projBar() + `<main class="page"><div class="stack">
+  <div class="dochead"><div class="seg">${[['demo', 'Demo'], ['ev', 'Evidence'], ['les', 'Lessons']].map(t => `<button data-act="rep-tab" data-arg="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</div><span class="grow"></span><span class="chip code line">!214</span>${status('warn', 'Not merged')}<button class="btn primary" data-act="stub">Open the merge request</button></div>
+  ${body}</div></main>`;
+}
+/* The demo at the top of the report. The lead picks its format; here a screen recording, then a terminal run. */
+const DEMO = [
+  { id: 'stroke', title: 'Draw a stroke', check: 'check:strokes', ms: 3200 },
+  { id: 'layer', title: 'Add a layer and blend it', check: 'check:blend', ms: 2800 },
+  { id: 'undo', title: 'Undo and redo', check: 'check:document', ms: 3400 },
+  { id: 'blur', title: 'Blur a layer', check: 'check:filters', ms: 3000 },
+  { id: 'save', title: 'Save and reopen', check: 'check:ora', ms: 3600 },
+  { id: 'term', title: 'Run every check', check: 'npm run check', ms: 0 },
+];
+const demoList = () => DEMO.filter(c => !(c.id === 'blur' && S.dropFilters));
+const demoChecks = () => MS.filter(m => mst(m.n).st !== 'dropped').flatMap(m => m.checks.map(c => c[0])).filter(c => c !== 'npm run check');
+const demoMs = c => c.id === 'term' ? demoChecks().length * 170 + 1800 : c.ms;
+function demoScene(c, list) {
+  const ix = list.indexOf(c), had = id => { const j = list.findIndex(x => x.id === id); return j >= 0 && j < ix; }, cur = c.id;
+  const head = `<rect width="640" height="360" fill="#0d1116"/><rect width="640" height="26" fill="#161b22"/>`;
+  if (cur === 'term') {
+    const cs = demoChecks(), line = (i, y, t) => `<text class="a-in" style="animation-delay:${i * 170}ms" x="24" y="${y}">${t}</text>`;
+    return `<svg class="dsv" viewBox="0 0 640 360">${head}<text class="dq" x="320" y="17" text-anchor="middle">Terminal</text>${line(0, 52, '<tspan class="dq">$</tspan> npm run check')}${cs.map((k, i) => line(i + 2, 76 + i * 19, `<tspan class="dok">pass</tspan>  ${k.replace('npm run ', '')}`)).join('')}${line(cs.length + 4, 88 + cs.length * 19, `<tspan class="dstrong">${cs.length} of ${cs.length} passed</tspan>`)}</svg>`;
+  }
+  const tools = ['stroke', 'layer', 'undo', 'blur', 'save'], letters = ['B', 'L', 'U', 'F', 'S'];
+  const tl = tools.map((t, i) => `<rect x="8" y="${38 + i * 32}" width="24" height="24" rx="5" fill="${t === cur ? '#22344f' : '#1c222b'}" stroke="${t === cur ? '#6ea8fe' : 'none'}"/><text class="${t === cur ? 'dstrong' : 'dq'}" x="20" y="${54 + i * 32}" text-anchor="middle">${letters[i]}</text>`).join('');
+  const l2 = cur === 'layer' || had('layer'), bl = cur === 'blur' || had('blur');
+  const an = cur === 'layer' ? 'a-in d1' : cur === 'undo' ? 'a-undo' : '';
+  const layers = `${l2 ? `<g class="${an}"><rect x="500" y="58" width="128" height="24" rx="4" fill="#1c222b"/><rect x="506" y="64" width="12" height="12" rx="2" fill="#e0895a"/><text x="526" y="74">Layer 2</text><text class="dq ds" x="622" y="74" text-anchor="end">Multiply</text></g>` : ''}<rect x="500" y="${l2 ? 88 : 58}" width="128" height="24" rx="4" fill="#1c222b"/><rect x="506" y="${l2 ? 94 : 64}" width="12" height="12" rx="2" fill="#2f3e5c"/><text x="526" y="${l2 ? 104 : 74}">Layer 1</text><text class="dq ds" x="622" y="${l2 ? 104 : 74}" text-anchor="end">Normal</text>`;
+  const hist = [['Brush stroke', cur === 'stroke' ? 'a-in d3' : ''], ...(l2 ? [['Add layer', an]] : []), ...(bl ? [['Gaussian blur', cur === 'blur' ? 'a-in d2' : '']] : []), ...(cur === 'save' ? [['Save', 'a-in d1']] : [])];
+  const toast = (y, t, d) => `<g class="a-in ${d}"><rect x="154" y="${y}" width="220" height="28" rx="6" fill="#161b22"/><text x="264" y="${y + 18}" text-anchor="middle">${t}</text></g>`;
+  return `<svg class="dsv" viewBox="0 0 640 360"><defs><clipPath id="dclip"><rect x="64" y="50" width="400" height="286"/></clipPath></defs>${head}<text class="dq" x="320" y="17" text-anchor="middle">painting.ora</text>
+    <rect y="26" width="40" height="334" fill="#12161c"/>${tl}<rect x="488" y="26" width="152" height="334" fill="#12161c"/>
+    <rect x="64" y="50" width="400" height="286" fill="#ece8df"/>
+    <g clip-path="url(#dclip)"><path class="${cur === 'stroke' ? 'a-draw' : ''}" pathLength="1" d="M100 270 C150 130 210 310 270 200 S390 120 430 215" fill="none" stroke="#2f3e5c" stroke-width="12" stroke-linecap="round"/>${l2 ? `<circle class="${an}${cur === 'blur' ? ' a-blur' : had('blur') ? ' blurred' : ''}" cx="300" cy="190" r="72" fill="#e0895a" style="mix-blend-mode:multiply"/>` : ''}</g>
+    ${cur === 'save' ? toast(252, 'Saved painting.ora', 'd1') + toast(288, 'Reopened. Every pixel identical.', 'd4') : ''}
+    <text class="dq" x="500" y="48">Layers</text>${layers}<text class="dq" x="500" y="150">History</text>${hist.map((h, i) => `<text class="${h[1]}" x="500" y="${172 + i * 20}">${h[0]}</text>`).join('')}</svg>`;
+}
+function demoPlayer() {
+  const list = demoList(), ix = Math.min(S.demoCh || 0, list.length - 1), run = S.demoRun || 0, end = !!S.demoEnd;
+  const bar = list.map((x, i) => `<button class="dseg${i < ix || end ? ' d' : ''}" data-act="demo-go" data-arg="${i}" title="${x.title}">${i === ix && !end ? `<i data-key="dp-${run}-${i}" style="animation-duration:${demoMs(x)}ms"></i>` : ''}</button>`).join('');
+  const rows = list.map((x, i) => `<button class="drow" data-act="demo-go" data-arg="${i}" aria-pressed="${i === ix}"><span class="n">${i + 1}</span><span class="tx">${x.title}</span><span class="mono small sub">${x.check}</span></button>`).join('');
+  return `<section class="panel dplayer${end ? ' ended' : S.demoPlay ? '' : ' paused'}" style="overflow:hidden"><div class="dframe" data-key="ds-${run}-${ix}">${demoScene(list[ix], list)}</div>
+  <div class="dbar"><button class="btn" style="height:36px;min-width:84px" data-act="demo-play">${S.demoPlay ? 'Pause' : end ? 'Replay' : 'Play'}</button><div class="dsegs">${bar}</div></div>
+  <div class="drows">${rows}</div></section>`;
+}
+function lessonRow(l) { return `<div class="pad" data-key="${l.id}" style="${l.st === 'forgotten' ? 'opacity:.5' : ''}"><div class="small">${l.text}</div><div class="row between" style="margin-top:8px"><span class="meta">from ${l.from}</span>${l.st === 'proposed' ? `<span class="row"><button class="btn" style="height:32px" data-act="keep" data-arg="${l.id}">Keep</button><button class="btn quiet" style="height:32px" data-act="forget" data-arg="${l.id}">Forget</button></span>` : l.st === 'kept' ? status('ok', 'Kept. Loaded into briefs') : status('idle', 'Forgotten')}</div></div>`; }
+
+/* ---------- Memory and formulas ---------- */
+function viewMemory() {
+  const beads = S.phase >= 2 ? 10 + S.ms.reduce((a, m) => a + (m.planned ? m.tasks.length : 0), 0) : 0;
+  const places = [['Context', 'one session', 'the SDK session', 'What one agent is thinking. Gone when the session ends.', activeCount() + totalWorkers() + ' sessions now'], ['Ledger', 'one run', 'the service database', 'Attempts, turns, verdicts, your approvals.', S.feed.length + ' entries in this project'], ['Reports', 'one run', 'artifact store', 'Reports, diffs, transcripts.', S.ms.filter(m => m.st === 'done').length + ' milestone reports'], ['Tasks', 'as long as the repo', 'Beads', 'Briefs, dependencies, discoveries.', beads + ' beads under ' + P.id], ['Lessons', 'until forgotten', 'Beads, bd remember', 'Short notes that change future briefs.', S.lessons.filter(l => l.st === 'kept').length + ' kept'], ['Rules', 'as long as the repo', 'CLAUDE.md, SWARM.md, skills', 'What people wrote down.', '3 files']];
+  const who = [['Lead', 'reads, writes through answers', 'reads, proposes', 'reads', 'reads', 'reads'], ['Worker', 'reads its brief, proposes discoveries', 'reads', 'reads', 'none', 'writes its own'], ['Verifier', 'reads the criteria', 'none', 'reads', 'writes its verdict', 'reads'], ['You', 'reads, writes, approves', 'keeps or forgets', 'reads, writes', 'reads', 'reads']];
+  return `<main class="page"><div class="page-head"><div><h1 class="h1">Memory</h1><p class="sub">Six places hold what the swarm knows. This carries over, never a model's context.</p></div></div>
+  <div class="grid3">${places.map(p => `<div class="panel pad"><div class="row between"><h2 class="h2">${p[0]}</h2><span class="chip line">${p[1]}</span></div><div class="meta" style="margin:4px 0 8px">${p[2]}</div><p class="small sub">${p[3]}</p><div class="small strong" style="margin-top:8px">${p[4]}</div></div>`).join('')}</div>
+  <div class="grid2"><section class="panel"><div class="panel-head"><h2 class="h2">Who reads and writes</h2><span class="small sub">A write always goes through code.</span></div><div class="scroll-x"><table class="tbl"><tr><th></th><th>Tasks</th><th>Lessons</th><th>Rules</th><th>Ledger</th><th>Reports</th></tr>${who.map(r => `<tr><td class="strong">${r[0]}</td>${r.slice(1).map(c => `<td class="small ${c === 'none' ? 'sub' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div></section>
+  <section class="panel"><div class="panel-head"><h2 class="h2">Lessons</h2><span class="small sub">The verifier never gets these.</span></div><div class="lines">${S.lessons.map(lessonRow).join('')}</div></section></div></main>`;
+}
+function viewFormulas() {
+  const f = FORMULAS.find(x => x.name === S.selFormula), depth = {};
+  f.steps.forEach(([id, , needs]) => depth[id] = needs.length ? 1 + Math.max(...needs.map(n => depth[n])) : 0);
+  const cols = []; f.steps.forEach(s => (cols[depth[s[0]]] = cols[depth[s[0]]] || []).push(s));
+  const maxR = Math.max(...cols.map(c => c.length)), pos = {};
+  cols.forEach((arr, c) => arr.forEach((s, i) => pos[s[0]] = { x: 24 + c * 216, y: 24 + i * 108 + (maxR - arr.length) * 54 }));
+  const edges = f.steps.flatMap(([id, , needs]) => needs.map(n => curve(pos[n].x + 168, pos[n].y + 42, pos[id].x, pos[id].y + 42, '', 'ar'))).join('');
+  const nodes = f.steps.map(([id, title, needs]) => `<div class="gnode in" data-key="${f.name}-${id}" title="${esc(title)}" style="left:${pos[id].x}px;top:${pos[id].y}px"><span class="m">${id}</span><span class="t">${esc(title)}</span><span class="b"><span>${needs.length ? 'needs ' + needs.join(', ') : 'first step'}</span></span></div>`).join('');
+  const toml = `formula = "${f.name}"\ndescription = "${f.desc}"\nversion = 1\n` + f.steps.map(([id, title, needs]) => `\n[[steps]]\nid = "${id}"\ntitle = "${title}"${needs.length ? '\nneeds = [' + needs.map(n => '"' + n + '"').join(', ') + ']' : ''}${f.name === 'migration' && id === 'approve' ? '\ncondition = "{{risk}} == high"' : ''}`).join('\n');
+  const used = f.name === 'feature' ? 'All nine milestones of ' + P.title + ' use this formula.' : f.name === 'dependency-audit' ? 'Used by the trusted trigger nightly-audit.' : f.name === 'bugfix' ? 'Used by the trigger ci-red-on-main.' : 'Not used by a run yet.';
+  return `<main class="page"><div class="page-head"><div><h1 class="h1">Formulas</h1><p class="sub">A formula is a run's skeleton. The lead writes the task specs.</p></div></div>
+  <div class="grid2 chat"><section class="panel"><div class="panel-head"><h2 class="h2">formulas/</h2></div>${FORMULAS.map(x => `<button class="listbtn" data-act="sel-formula" data-arg="${x.name}" aria-pressed="${x.name === f.name}"><span class="mono strong">${x.name}</span><span class="small sub">${x.desc}</span></button>`).join('')}</section>
+  <div class="stack"><section class="panel"><div class="panel-head"><div><h2 class="h2 mono">${f.name}</h2><span class="small sub">${used}</span></div><span class="chip code line">formulas/${f.name}.formula.toml</span></div><div class="canvas"><div class="gwrap" style="width:${24 + cols.length * 216}px;height:${24 + maxR * 108}px"><svg width="${24 + cols.length * 216}" height="${24 + maxR * 108}">${MARKERS}${edges}</svg>${nodes}</div></div></section>
+  <section class="panel"><div class="panel-head"><h2 class="h2">Definition</h2><span class="small sub">Gas City schema, unchanged.</span></div><div class="pad-b"><pre class="code-block box">${esc(toml)}</pre></div></section></div></div></main>`;
+}
+
+/* ---------- Demo guide ---------- */
+function guide() {
+  const r = S.route, isBuild = r === 'build' || r.startsWith('run-') || r === 'review';
+  const sim = `<button class="btn" data-act="play">${S.playing ? 'Pause' : 'Play'}</button><div class="seg">${[1, 2, 4].map(v => `<button data-act="speed" data-arg="${v}" aria-pressed="${S.speed === v}">${v}x</button>`).join('')}</div><button class="btn quiet" data-act="restart">Restart</button><button class="btn quiet" data-act="skip">Skip to the end</button>`;
+  let hint, btn = '';
+  if (S.phase === 4 && r !== 'memory' && r !== 'formulas') { hint = 'The project is built and waits for your merge.'; btn = (r === 'report' ? '' : `<a class="btn primary" href="#report">Open the report</a>`) + `<button class="btn quiet" data-act="restart">Watch the build again</button><button class="btn quiet" data-act="new">Start over</button>`; }
+  else if (r === 'home') { hint = 'One project, from your request to an open merge request.'; btn = S.phase === 0 && S.chat.i === 0 ? `<button class="btn primary" data-act="new">Start the story</button>` : `<a class="btn primary" href="#${PH_ROUTE[S.phase]}">Back to the project</a>`; }
+  else if (r === 'spec') { const w = CHAT.findIndex((m, i) => i < S.chat.i && m.wait && S.chat.answers[i] == null) >= 0; hint = S.phase >= 1 ? 'The spec is locked.' : w ? 'Answer the lead in the chat.' : S.ver < LAST_VER ? 'The lead is drafting.' : 'Agree each tab, then lock.'; btn = S.phase >= 1 ? `<a class="btn primary" href="#plan">Project plan</a>` : `<button class="btn quiet" data-act="skip-spec">Skip to the locked spec</button>`; }
+  else if (r === 'plan') { hint = S.phase >= 2 ? 'The plan is approved.' : 'Check the plan, then approve.'; btn = S.phase >= 2 ? `<a class="btn primary" href="#build">Open the build</a>` : ''; }
+  else if (isBuild && S.phase >= 2) { hint = S.asks.length ? 'One thing waits for you. The rest keeps going.' : S.phase === 3 ? 'Final review is running.' : 'Nobody is clicking. Click a milestone, then open its run.'; btn = sim; }
+  else { hint = 'These screens belong to the whole repository.'; btn = `<a class="btn primary" href="#${PH_ROUTE[S.phase]}">Back to the project</a>`; }
+  return `<div class="demo"><span class="label">Demo</span><span class="hintx">${hint}</span>${btn}</div>`;
+}
+
+/* ---------- Render, actions, routes ---------- */
+const app = document.getElementById('app');
+/* Scale each diagram to the room it has: to the panel's width in a page, to the whole screen in full screen. */
+function applyFit() {
+  app.querySelectorAll('.canvas[data-fit]').forEach(c => {
+    const el = c.firstElementChild, w = +c.dataset.w, h = +c.dataset.h, both = c.dataset.fit === 'both';
+    if (!el || !w || !c.clientWidth) return;
+    let z = (c.clientWidth - (both ? 48 : 0)) / w;
+    if (both) z = Math.min(z, (c.clientHeight - 48) / h, 1.6); else z = Math.min(z, 1);
+    z = Math.max(z, both ? 0.45 : 0.72);
+    el.style.zoom = Math.round(z * 1000) / 1000;
+  });
+}
+window.addEventListener('resize', applyFit);
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && S.full) { S.full = null; render(); } });
+function fullOverlay() {
+  const k = S.full; if (!k) return '';
+  let title = '', tag = '', body = '', side = '', bar = '';
+  if (k === 'arch') {
+    const ver = S.viewVer; title = 'Architecture'; tag = 'spec v' + ver; body = archDiagram(ver);
+    if (ver >= LAST_VER) {
+      const f = FLOWS.find(x => x.id === S.selFlow);
+      side = `<div class="pad"><span class="label" style="margin-bottom:6px">Flow</span><div class="checks">${FLOWS.map(x => `<button class="check" style="font-family:var(--sans)" data-act="sel-flow" data-arg="${x.id}" aria-pressed="${x.id === f.id}"><span class="box" style="border-radius:50%"></span>${x.name}</button>`).join('')}</div>
+        <div class="row" style="margin:12px 0 4px"><button class="btn" style="height:36px" data-act="flow-play">${S.flowPlay ? 'Pause' : S.flowStep >= f.steps.length - 1 ? 'Replay' : 'Play'}</button></div>
+        ${f.steps.map((s, i) => `<button class="listbtn fstep" data-act="flow-step" data-arg="${i}" aria-pressed="${i === S.flowStep}"><span class="small"><span class="strong">${i + 1}.</span> ${partName(s[0])} ${s[4] ? 'returns to' : 'calls'} ${partName(s[1])}</span><span class="mono small">${hl(s[2])}</span></button>`).join('')}</div><div class="pad divide">${edgeCard(S.selEdge)}</div>`;
+    }
+  } else if (k === 'flows') { const p = flowsSection('parts'); title = 'Flows'; tag = 'spec v' + S.viewVer; body = p.canvas; bar = p.controls; }
+  else if (k === 'ms') { const live = S.route !== 'plan'; title = 'Milestones'; tag = 'Beads epic ' + P.id; body = msGraph(live); side = live ? `<div class="stack" style="gap:0">${S.asks.length ? `<div class="pad stack" style="gap:8px">${asksBar()}</div>` : ''}${msCard(true)}</div>` : `<div data-key="msd-${S.selMs}">${msDetail(MS[S.selMs - 1])}</div>`; }
+  else { const s = mst(S.selMs); title = S.selMs + '. ' + LT(MS[S.selMs - 1]); tag = 'Beads epic ' + MS[S.selMs - 1].id; body = taskGraph(s); side = taskCard(s); }
+  return `<div class="full" data-key="full-${k}"><div class="full-head"><div class="row"><h2 class="h2">${title}</h2><span class="chip code line">${tag}</span></div><div class="row"><span class="small sub">Esc closes</span><button class="btn" data-act="full-close">Close</button></div></div>${bar ? `<div class="full-bar">${bar}</div>` : ''}
+    <div class="full-main"><div class="full-body">${body.replace('data-fit="w"', 'data-fit="both"')}</div>${side ? `<aside class="full-side">${side}</aside>` : ''}</div></div>`;
+}
+function render() {
+  const r = S.route;
+  const body = r === 'home' ? viewHome() : r === 'spec' ? viewSpec() : r === 'plan' ? viewPlan() : r === 'build' ? viewBuild() : r.startsWith('run-') ? viewRun(+r.slice(4)) : r === 'review' ? viewReview() : r === 'report' ? viewReport() : r === 'memory' ? viewMemory() : viewFormulas();
+  const t = document.createElement('div');
+  t.innerHTML = topBar() + `<div data-key="v-${r.startsWith('run-') ? 'run' : r}">${body}</div>` + guide() + fullOverlay() + (S.toast ? `<div class="toast" data-key="toast-${S.toastId}">${S.toast}</div>` : '');
+  morph(app, t, true);
+  applyFit();
+  const ln = app.querySelector('.lane'); if (ln && ln.dataset.n !== laneN) { laneN = ln.dataset.n; ln.scrollLeft = ln.scrollWidth; }
+}
+let laneN;
+let toastTimer;
+function toast(text) { S.toast = text; S.toastId = (S.toastId || 0) + 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 3600); }
+const go = r => { if (location.hash === '#' + r) onRoute(); else location.hash = r; };
+
+let chatTimer;
+const scrollChat = () => { const el = document.getElementById('chatlog'); if (el) el.scrollTop = el.scrollHeight; };
+function startChat() { clearTimeout(chatTimer); S.chat = { i: 0, typing: false, answers: {}, typed: [] }; S.ver = 0; S.viewVer = 0; S.agreed = {}; chatNext(); }
+function chatNext() {
+  clearTimeout(chatTimer); const c = S.chat;
+  if (c.i >= CHAT.length || S.phase > 0) { render(); return; }
+  const m = CHAT[c.i];
+  if (m.who === 'you') { c.i++; render(); chatTimer = setTimeout(chatNext, 700); return; }
+  c.typing = true; render(); scrollChat();
+  chatTimer = setTimeout(() => { c.typing = false; c.i++; if (m.ver) { S.ver = m.ver; S.viewVer = m.ver; S.specTab = VER_TAB[m.ver]; } render(); scrollChat(); if (!m.wait) chatTimer = setTimeout(chatNext, 1000); }, 1200);
+}
+function finishSpec() { clearTimeout(chatTimer); S.chat = { i: CHAT.length, typing: false, answers: { 2: 0, 5: 0 }, typed: [] }; S.ver = LAST_VER; S.viewVer = LAST_VER; S.agreed = { arch: true, flows: true, tree: true, con: true }; S.locking = 0; if (S.phase < 1) S.phase = 1; }
+let planTimer;
+function runPlanChecks() { clearInterval(planTimer); S.planChecks = 0; planTimer = setInterval(() => { S.planChecks++; if (S.planChecks >= PLAN_CHECKS.length) { clearInterval(planTimer); planTimer = null; } render(); }, 320); }
+function beginBuild(pause) { S.pauseFirst = !!pause; S.planChecks = PLAN_CHECKS.length; startBuild(); S.selMs = 1; }
+
+let simTimer, simSpeed;
+function syncTimer() {
+  const want = S.playing && (S.phase === 2 || S.phase === 3);
+  if (!want) { clearInterval(simTimer); simTimer = null; return; }
+  if (simTimer && simSpeed === S.speed) return;
+  clearInterval(simTimer); simSpeed = S.speed;
+  simTimer = setInterval(() => { tickSim(); render(); syncTimer(); }, 780 / S.speed);
+}
+
+const ACT = {
+  new() { clearTimeout(chatTimer); clearInterval(planTimer); planTimer = null; resetSim(); Object.assign(S, { phase: 0, planChecks: 0, planVer: 1, replan: 0, replanOpen: false, locking: 0, judged: {}, chat: { i: 0, typing: false, answers: {}, typed: [] }, ver: 0, viewVer: 0, agreed: {}, treeOpen: {}, selFile: 'src/brush/stroke.ts', specTab: 'arch', conFilter: 'if', selEdge: 'tools-doc', selFlow: 'paint', flowStep: 0, flowPlay: true }); go('spec'); },
+  'chat-replay'() { if (S.phase > 0) return toast('The spec is locked. Start over to replay the chat.'); startChat(); },
+  pick(a) { const [i, k] = a.split(':').map(Number); S.chat.answers[i] = k; render(); scrollChat(); chatTimer = setTimeout(chatNext, 600); },
+  ver(v) { S.viewVer = +v; },
+  'spec-tab'(k) { if ((k === 'flows' || k === 'tree') && S.viewVer < LAST_VER) return toast('Arrives in v5.'); S.specTab = k; if (k === 'con') S.conFilter = 'if'; if (k === 'flows') { S.flowStep = 0; S.flowPlay = true; } },
+  'con-filter'(k) { S.conFilter = k; },
+  'sel-file'(id) { S.selFile = id; S.treeOpen[id.slice(0, id.lastIndexOf('/'))] = true; },
+  'tree-toggle'(dir) { const t = TREE.find(x => x.dir === dir), used = new Set(CALLS[S.selFlow].map(c => c[2])); const open = S.treeOpen[dir] != null ? S.treeOpen[dir] : t.files.some(x => used.has(dir + '/' + x[0])); S.treeOpen[dir] = !open; },
+  'show-edge'(k) { S.selEdge = k; S.specTab = 'arch'; },
+  agree(k) { if (S.ver < LAST_VER || S.chat.i < CHAT.length) return toast('The lead still has questions.'); if (S.viewVer !== LAST_VER) return toast('You are looking at v' + S.viewVer + '. Switch to v' + LAST_VER + ' to agree.'); S.agreed[k] = true; const nx = SPEC_TABS.find(t => !S.agreed[t[0]]); if (nx) S.specTab = nx[0]; },
+  unagree(k) { S.agreed[k] = false; },
+  lock() { if (!SPEC_TABS.every(t => S.agreed[t[0]]) || S.locking) return toast('Agree every tab first.'); S.locking = 1; setTimeout(() => { S.locking = 2; render(); setTimeout(() => { S.locking = 0; S.phase = 1; go('plan'); }, 2000); }, 1100); },
+  say() { const el = document.getElementById('say'); if (!el.value.trim()) return; S.chat.typed = (S.chat.typed || []).concat(el.value.trim()); el.value = ''; setTimeout(scrollChat, 30); },
+  'skip-spec'() { finishSpec(); go('plan'); },
+  'sel-ms'(n) { S.selMs = +n; },
+  'sel-edge'(k) { S.selEdge = k; },
+  full(k) { S.full = k; },
+  'full-close'() { S.full = null; },
+  'sel-flow'(id) { S.selFlow = id; S.flowStep = 0; S.flowPlay = true; S.treeOpen = {}; S.selFile = CALLS[id][1][2]; },
+  'flow-play'() { S.flowPlay = !S.flowPlay; if (S.flowPlay && S.flowStep >= FLOWS.find(f => f.id === S.selFlow).steps.length - 1) S.flowStep = 0; },
+  'flow-step'(i) { S.flowStep = +i; S.flowPlay = false; },
+  approve() { if (S.planChecks < PLAN_CHECKS.length || S.replan) return; beginBuild(S.pauseFirst); go('build'); },
+  'pause-toggle'() { S.pauseFirst = !S.pauseFirst; },
+  'plan-tab'(k) { S.planTab = k; },
+  decide(a) { const [k, v] = a.split(':'); S.decides[k] = v; },
+  'approve-pause'() { if (S.planChecks < PLAN_CHECKS.length || S.replan) return; beginBuild(true); go('build'); },
+  'replan-open'() { S.replanOpen = true; },
+  'replan-send'() { S.replanOpen = false; S.replan = 1; S.planChecks = 0; setTimeout(() => { S.replan = 0; S.planVer++; runPlanChecks(); render(); toast('Plan v' + S.planVer + '. In this mockup the lead returns the same milestones.'); }, 1800); },
+  play() { S.playing = !S.playing; },
+  speed(v) { S.speed = +v; },
+  restart() { beginBuild(S.pauseFirst); go('build'); },
+  skip() { runTo(4); },
+  ask(a) { const [id, how] = a.split(':'); answer(id, how); },
+  'sel-task'(a) { const [n, k] = a.split(':').map(Number); S.selTask[n] = k; },
+  diff() { S.diffOpen = !S.diffOpen; },
+  'feed-all'() { S.feedAll = !S.feedAll; },
+  'rep-tab'(t) { S.repTab = t; S.demoT = 0; S.demoPlay = false; S.demoRun = (S.demoRun || 0) + 1; },
+  'demo-play'() { if (S.demoEnd) { Object.assign(S, { demoCh: 0, demoT: 0, demoEnd: false, demoPlay: true, demoRun: (S.demoRun || 0) + 1 }); } else S.demoPlay = !S.demoPlay; },
+  'demo-go'(i) { Object.assign(S, { demoCh: +i, demoT: 0, demoEnd: false, demoPlay: true, demoRun: (S.demoRun || 0) + 1 }); },
+  stub() { toast('The mockup stops here.'); },
+  'trig-on'(n) { S.triggers.find(t => t.name === n).on = true; },
+  'trig-off'(n) { S.triggers.find(t => t.name === n).on = false; },
+  'trust-on'(n) { if (!S.triggers.find(t => t.name === n).trusted) S.trustAsk = n; },
+  'trust-off'(n) { S.triggers.find(t => t.name === n).trusted = false; S.trustAsk = null; },
+  'trust-yes'(n) { S.triggers.find(t => t.name === n).trusted = true; S.trustAsk = null; toast('Trust recorded in the ledger with your name and the time.'); },
+  'trust-no'() { S.trustAsk = null; },
+  keep(id) { S.lessons.find(l => l.id === id).st = 'kept'; },
+  forget(id) { S.lessons.find(l => l.id === id).st = 'forgotten'; },
+  'sel-formula'(n) { S.selFormula = n; },
+  judge(i) { S.judged = S.judged || {}; S.judged[i] = !S.judged[i]; }
+};
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.classList.contains('off')) return;
+  const f = ACT[el.dataset.act]; if (!f) return;
+  f(el.dataset.arg); render(); syncTimer();
+});
+app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const id = e.target.id; if (id === 'say') ACT.say(); else if (id === 'ask') ACT.new(); else if (id === 'replan-note') ACT['replan-send'](); else return; render(); });
+
+const ROUTES = ['home', 'spec', 'plan', 'build', 'review', 'report', 'memory', 'formulas'];
+function onRoute() {
+  let r = location.hash.slice(1) || 'home';
+  if (!ROUTES.includes(r) && !/^run-[1-9]$/.test(r)) r = 'home';
+  S.route = r;
+  const need = r === 'plan' ? 1 : r === 'build' || r.startsWith('run-') ? 2 : r === 'review' ? 3 : r === 'report' ? 4 : 0;
+  if (need > S.phase) {
+    const was = S.phase;
+    if (S.phase < 1) finishSpec();
+    if (need >= 2 && S.phase < 2) beginBuild(false);
+    if (need >= 3) { runTo(need); S.playing = S.phase === 3; }
+    toast('Demo skipped ahead: ' + (was < 1 ? 'spec locked' : '') + (need >= 2 && was < 2 ? (was < 1 ? ', ' : '') + 'plan approved' : '') + (need >= 3 ? (was < 2 ? ', ' : '') + 'build finished' : '') + '.');
+  }
+  if (r === 'spec' && S.phase === 0 && S.chat.i === 0 && !S.chat.typing) startChat();
+  if (r === 'plan' && S.phase === 1 && S.planChecks < PLAN_CHECKS.length && !planTimer) runPlanChecks();
+  if (r.startsWith('run-')) S.selMs = +r.slice(4);
+  S.diffOpen = false; S.full = null;
+  if (r === 'report') { S.demoT = 0; S.demoPlay = false; S.demoRun = (S.demoRun || 0) + 1; }
+  window.scrollTo(0, 0); render(); syncTimer();
+}
+setInterval(() => { if (S.route !== 'spec' || S.viewVer < LAST_VER || !S.flowPlay) return; const n = FLOWS.find(f => f.id === S.selFlow).steps.length; if (S.flowStep >= n - 1) S.flowPlay = false; else S.flowStep++; render(); }, 1300);
+setInterval(() => {
+  if (S.route !== 'report' || !S.demoPlay || (S.repTab || 'demo') !== 'demo') return;
+  const list = demoList(), ix = Math.min(S.demoCh || 0, list.length - 1);
+  S.demoT = (S.demoT || 0) + 100; if (S.demoT < demoMs(list[ix])) return;
+  S.demoT = 0; if (ix >= list.length - 1) { S.demoPlay = false; S.demoEnd = true; } else S.demoCh = ix + 1;
+  render();
+}, 100);
+window.addEventListener('hashchange', onRoute);
+onRoute();
+
+</script>
+</body></html>
